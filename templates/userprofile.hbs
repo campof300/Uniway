@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{profileUser.username}}'s Profile</title>
+    <link rel="stylesheet" href="/profile.css">
+</head>
+<body>
+
+    <div style="width: 1728px; height: 1117px; position: relative; background: white">
+        <!-- Sidebar -->
+        <div style="width: 393px; height: 1288px; left: -48px; top: -70px; position: absolute; background: white; border: 1px black solid"></div>
+
+        <a href="/home"><img style="width: 51px; height: 61.57px; left: 32px; top: 156px; position: absolute" src="/images/Home.png" /></a>
+        <a href="/search"><img style="width: 51px; height: 51px; left: 36px; top: 242px; position: absolute" src="/images/Search.png" /></a>
+        <a href="/explore"><img style="width: 58px; height: 58px; left: 32px; top: 317px; position: absolute" src="/images/Explore.png" /></a>
+        <a href="/chat"><img style="width: 58px; height: 64.29px; left: 32px; top: 399px; position: absolute" src="/images/Chat.png" /></a>
+        <a href="/add-post"><img style="width: 58px; height: 58px; left: 32px; top: 487px; position: absolute" src="/images/addbutton.png"/></a>
+        <a href="/notifications"><img style="width: 58px; height: 58px; left: 32px; top: 569px; position: absolute" src="/images/Notifications.png" /></a>
+        {{#if user}}
+            <a href="/profile"><img style="width: 58px; height: 58px; left: 32px; top: 655px; position: absolute" src="/images/Myprofile.png" /></a>
+        {{/if}}
+
+        <div style="width: 218px; height: 53px; left: 32px; top: 58px; position: absolute; color: black; font-size: 40px; font-family: Sofia Sans; font-weight: 400; word-wrap: break-word">UniWay</div>
+
+        <a href="/home"><div style="width: 213px; height: 30px; left: 115px; top: 179px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Home</div></a>
+        <a href="/search"><div style="width: 213px; height: 30px; left: 115px; top: 253px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Search</div></a>
+        <a href="/explore"><div style="width: 213px; height: 30px; left: 115px; top: 337px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Explore</div></a>
+        <a href="/chat"><div style="width: 213px; height: 30px; left: 115px; top: 416px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Chat</div></a>
+        <a href="/add-post"><div style="width: 213px; height: 30px; left: 115px; top: 500px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Create</div></a>
+        <a href="/notifications"><div style="width: 213px; height: 30px; left: 115px; top: 583px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Notifications</div></a>
+
+        {{#if user}}
+            <a href="/profile"><div style="width: 213px; height: 30px; left: 115px; top: 669px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">My profile</div></a>
+        {{/if}}
+
+        {{#if user}}
+            <a href="/logout"><div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Logout</div></a>
+        {{else}}
+            <a href="/login"><div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Login</div></a>
+        {{/if}}
+
+        <div style="position: absolute; left: 400px; top: 100px; width: 1200px;">
+            <div style="display: flex; align-items: center;">
+                <img src="{{#if profileUser.profilePic}}{{profileUser.profilePic}}{{else}}/images/default-avatar.png{{/if}}" 
+                     alt="Profile Picture" 
+                     style="width: 120px; height: 120px; border-radius: 50%; margin-right: 20px; object-fit: cover;">
+
+                <div>
+                    <h1>{{profileUser.username}}</h1>
+                    <p>{{#if profileUser.bio}}{{profileUser.bio}}{{else}}No bio yet.{{/if}}</p>
+                </div>
+            </div>
+
+            <hr style="margin: 20px 0;">
+
+            <h2>Posts</h2>
+            <div style="display: flex; flex-wrap: wrap;">
+                {{#if profileUser.posts.length}}
+                    {{#each profileUser.posts}}
+                        <div style="margin: 10px;">
+                            <img src="{{this.image}}" 
+                                 style="width: 200px; height: 200px; border-radius: 10px; cursor: pointer;"
+                                 onclick="openPostModal('{{this.image}}')">
+                        </div>
+                    {{/each}}
+                {{else}}
+                    <p>No posts yet.</p>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Enlarged Post -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePostModal()">&times;</span>
+            <img id="modalImage" class="modal-image">
+        </div>
+    </div>
+
+    <script>
+        function openPostModal(imageSrc) {
+            document.getElementById("modalImage").src = imageSrc;
+            document.getElementById("postModal").style.display = "block";
+        }
+
+        function closePostModal() {
+            document.getElementById("postModal").style.display = "none";
+        }
+    </script>
+
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .modal-image {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+    </style>
+
+</body>
+</html>
+
+
+

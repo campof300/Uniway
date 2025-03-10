@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Post</title>
+    <link rel="stylesheet" href="/profile.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: rgba(0, 0, 0, 0.7);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        /* Modal (Centered Box) */
+        .modal {
+            background: white;
+            width: 500px;
+            height: auto;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: black;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .upload-box {
+            width: 90%;
+            height: 250px;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-box img {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 10px;
+        }
+
+        .upload-box input {
+            display: none;
+        }
+
+        .upload-box p {
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* Image Preview */
+        .image-preview {
+            width: 90%;
+            max-height: 250px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: none;
+            margin-bottom: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 80%;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Hidden Form */
+        .hidden-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        .input-field {
+            width: 80%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Create New Post Modal -->
+<div class="modal">
+    <span class="close-btn" onclick="window.location.href='/home'">&times;</span>
+
+    <div class="title">Create new post</div>
+    <hr style="width: 100%; border: 1px solid #ccc; margin-bottom: 20px;">
+
+    <!-- Step 1: Image Upload -->
+    <form id="postForm" action="/add-post" method="POST" enctype="multipart/form-data">
+        <label for="image-upload" class="upload-box">
+            <img src="/images/upload-icon.png" alt="Upload">
+            <p>Drag photos and videos here</p>
+            <input type="file" name="image" id="image-upload" accept="image/*" required>
+            <button type="button" class="btn" onclick="document.getElementById('image-upload').click()">Select From Computer</button>
+        </label>
+
+        <!-- Image Preview -->
+        <img id="image-preview" class="image-preview" alt="Image Preview">
+
+        <!-- Next Button (Appears After Image is Selected) -->
+        <button type="button" class="btn" id="nextBtn" style="display: none;">Next</button>
+
+        <!-- Step 2: Caption & Location (Hidden Initially) -->
+        <div class="hidden-section" id="captionSection">
+            <input type="text" name="caption" class="input-field" placeholder="Write a caption...">
+            <input type="text" name="location" class="input-field" placeholder="Add location">
+            <button type="submit" class="btn">Post</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('image-upload').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imagePreview = document.getElementById('image-preview');
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+
+                // Show Next Button
+                document.getElementById('nextBtn').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', function() {
+        // Hide upload section, show caption & location section
+        document.querySelector('.upload-box').style.display = 'none';
+        document.getElementById('image-preview').style.display = 'none';
+        this.style.display = 'none';
+
+        document.getElementById('captionSection').style.display = 'flex';
+    });
+</script>
+
+</body>
+</html>
+
+
+

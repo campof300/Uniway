@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE-edge">
+    <meta name="viewport" content="width=device.width, initial-scale=1.0">
+    <title>Home</title>
+</head>
+<body>
+<div style="width: 1728px; height: 1117px; position: relative; background: white">
+    <div style="width: 393px; height: 1288px; left: -48px; top: -70px; position: absolute; background: white; border: 1px black solid"></div>
+
+    <a href="/home">
+        <img style="width: 51px; height: 61.57px; left: 32px; top: 156px; position: absolute" src="/images/Home.png" />
+    </a>
+    <a href="/search">
+        <img style="width: 51px; height: 51px; left: 36px; top: 242px; position: absolute" src="/images/Search.png" />
+    </a>
+    <a href="/explore">
+        <img style="width: 58px; height: 58px; left: 32px; top: 317px; position: absolute" src="/images/Explore.png" />
+    </a>
+    <a href="/chat">
+        <img style="width: 58px; height: 64.29px; left: 32px; top: 399px; position: absolute" src="/images/Chat.png" />
+    </a>
+    <a href="/add-post">
+        <img style="width: 58px; height: 58px; left: 32px; top: 487px; position: absolute" src="/images/addbutton.png"/>
+    </a>
+    <a href="/notifications">
+        <img style="width: 58px; height: 58px; left: 32px; top: 569px; position: absolute" src="/images/Notifications.png" />
+    </a>
+
+    {{#if user}}
+        <a href="/profile">
+            <img style="width: 58px; height: 58px; left: 32px; top: 655px; position: absolute" src="/images/Myprofile.png" />
+        </a>
+    {{/if}}
+
+    <div style="width: 218px; height: 53px; left: 32px; top: 58px; position: absolute; color: black; font-size: 40px; font-family: Sofia Sans; font-weight: 400; word-wrap: break-word">UniWay</div>
+
+    <a href="/home">
+        <div style="width: 213px; height: 30px; left: 115px; top: 179px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Home</div>
+    </a>
+    <a href="/search">
+        <div style="width: 213px; height: 30px; left: 115px; top: 253px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Search</div>
+    </a>
+    <a href="/explore">
+        <div style="width: 213px; height: 30px; left: 115px; top: 337px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Explore</div>
+    </a>
+    <a href="/chat">
+        <div style="width: 213px; height: 30px; left: 115px; top: 416px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Chat</div>
+    </a>
+    <a href="/add-post">
+        <div style="width: 213px; height: 30px; left: 115px; top: 500px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Create</div>
+    </a>
+    <a href="/notifications">
+        <div style="width: 213px; height: 30px; left: 115px; top: 583px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Notifications</div>
+    </a>
+
+    {{#if user}}
+        <a href="/profile">
+            <div style="width: 213px; height: 30px; left: 115px; top: 669px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">My profile</div>
+        </a>
+    {{/if}}
+
+    {{#if user}}
+        <a href="/logout">
+            <div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Logout</div>
+        </a>
+    {{else}}
+        <a href="/login">
+            <div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Login</div>
+        </a>
+    {{/if}}
+</div>
+</body>
+</html>

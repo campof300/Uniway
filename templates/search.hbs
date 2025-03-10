@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search</title>
+    <link rel="stylesheet" href="/profile.css">
+    <script>
+        function searchUsers() {
+            let query = document.getElementById("searchInput").value.trim();
+            let resultsContainer = document.getElementById("searchResults");
+
+            if (query.length === 0) {
+                resultsContainer.innerHTML = "";
+                return;
+            }
+
+            fetch(`/search-users?username=${query}`)
+                .then(response => response.json())
+                .then(users => {
+                    resultsContainer.innerHTML = ""; // Clear previous results
+                    if (users.length === 0) {
+                        resultsContainer.innerHTML = "<p>No users found</p>";
+                        return;
+                    }
+
+                    users.forEach(user => {
+                        let userItem = document.createElement("div");
+                        userItem.classList.add("search-item");
+                        userItem.innerHTML = `
+                            <img src="${user.profilePic || '/images/default-avatar.png'}" class="search-avatar">
+                            <span>${user.username}</span>
+                        `;
+                        userItem.onclick = function() {
+                            window.location.href = "/profile/" + user.username;
+                        };
+                        resultsContainer.appendChild(userItem);
+                    });
+                })
+                .catch(error => console.error("Error fetching users:", error));
+        }
+    </script>
+    <style>
+        .search-container {
+            width: 50%;
+            margin: auto;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .search-box {
+            width: 80%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid gray;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .search-results {
+            width: 80%;
+            background: white;
+            margin: auto;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .search-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .search-item:hover {
+            background: lightgray;
+        }
+
+        .search-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        p {
+            color: gray;
+            font-size: 14px;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-container">
+        <h2>Search for Users</h2>
+        <input type="text" id="searchInput" class="search-box" placeholder="Search username..." onkeyup="searchUsers()">
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+</body>
+</html>
+
+
+
+
+

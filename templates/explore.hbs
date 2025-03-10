@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE-edge">
+    <meta name="viewport" content="width=device.width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Flex container to align sidebar (left) & images (right) */
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar takes up 30% width */
+        .sidebar {
+            width: 30%;
+            background: white;
+            border-right: 1px solid black;
+            padding: 20px;
+        }
+
+        /* Image section takes up 70% width */
+        .image-section {
+            width: 70%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            padding: 20px;
+        }
+
+        /* Image column styling */
+        .column {
+            width: 30%; /* Adjust width to fit 3 images per row */
+            padding: 10px;
+        }
+
+        /* Make images responsive */
+        .column img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px; /* Optional: adds rounded corners */
+        }
+
+        /* Navigation Links */
+        .sidebar a {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            color: black;
+        }
+
+     .container {
+  position: relative;
+  width: 50%;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  transition: .5s ease;
+  background-color: #008CBA;
+}
+
+.container:hover .overlay {
+  opacity: 1;
+}
+
+.text {
+  color: white;
+  font-size: 20px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+}   
+    </style>
+</head>
+<body>
+
+<!-- Container to hold Sidebar & Images -->
+<div class="container">
+
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+        <a href="notifications.html"><div style="width: 213px; height: 30px; left: 115px; top: 502px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Notifications</div></a>
+        <a href="myprofile.html"><div style="width: 213px; height: 30px; left: 115px; top: 589px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">My profile</div></a>
+        <a href="/home"><img style="width: 51px; height: 61.57px; left: 32px; top: 156px; position: absolute" src="/images/Home.png" /></a>
+        <a href="/search"><img style="width: 51px; height: 51px; left: 36px; top: 242px; position: absolute" src="/images/Search.png" /></a>
+        <a href="/explore"><img style="width: 58px; height: 58px; left: 32px; top: 317px; position: absolute" src="/images/Explore.png" /></a>
+        <a href="/chat"><img style="width: 58px; height: 64.29px; left: 32px; top: 399px; position: absolute" src="/images/Chat.png" /></a>
+        <a href="notifications.html"><img style="width: 58px; height: 58px; left: 32px; top: 487px; position: absolute" src="/images/Notifications.png" /></a>
+        <a href="myprofile.html"><img style="width: 58px; height: 58px; left: 32px; top: 569px; position: absolute" src="/images/Myprofile.png" /></a>
+        <div style="width: 218px; height: 53px; left: 32px; top: 58px; position: absolute; color: black; font-size: 40px; font-family: Sofia Sans; font-weight: 400; word-wrap: break-word">UniWay</div>
+        <div style="width: 58px; height: 58px; left: 522px; top: 77px; position: absolute"></div>
+        <a href="/home"><div style="width: 213px; height: 30px; left: 115px; top: 179px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Home</div></a>
+        <a href="/search"><div style="width: 213px; height: 30px; left: 115px; top: 253px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Search</div></a>
+        <a href="/explore"><div style="width: 213px; height: 30px; left: 115px; top: 337px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Explore</div></a>
+        <a href="/chat"><div style="width: 213px; height: 30px; left: 115px; top: 415px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Chat</div></a>
+    </div>
+
+    <!-- Image Section on the Right -->
+    <div class="image-section">
+        <div class="column">
+            <img src="/images/sea.png" alt="Sea">
+        </div>
+        <div class="column">
+            <img src="/images/pasta.jpeg" alt="Pasta">
+        </div>
+        <div class="column">
+            <img src="/images/visa.jpeg" alt="Visa">
+        </div>
+        <div class="column">
+            <img src="/images/map.png" alt="Map">
+        </div>
+        <div class="column">
+            <img src="/images/missing.png" alt="Mountains">
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
+

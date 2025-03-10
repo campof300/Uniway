@@ -1,0 +1,49 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{user.username}}'s Profile</title>
+    <link rel="stylesheet" href="/profile.css">
+</head>
+<body>
+
+    <div class="profile-container">
+        <h2>{{user.username}}'s Profile</h2>
+
+        <!-- Profile Picture -->
+        <img src="{{user.profilePic}}" alt="Profile Picture" class="profile-pic">
+        <form action="/profile/upload-pic" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="username" value="{{user.username}}">
+            <input type="file" name="profilePic" accept="image/*" required>
+            <button type="submit">Update Profile Picture</button>
+        </form>
+
+        <!-- Bio Section -->
+        <h3>Bio</h3>
+        <p>{{#if user.bio}}{{user.bio}}{{else}}No bio yet.{{/if}}</p>
+        <form action="/profile/update-bio" method="POST">
+            <input type="hidden" name="username" value="{{user.username}}">
+            <textarea name="bio" required>{{user.bio}}</textarea>
+            <button type="submit">Update Bio</button>
+        </form>
+
+        <!-- Add a Post -->
+        <h3>New Post</h3>
+        <form action="/profile/add-post" method="POST">
+            <input type="hidden" name="username" value="{{user.username}}">
+            <textarea name="postContent" required placeholder="Write something..."></textarea>
+            <button type="submit">Post</button>
+        </form>
+
+        <!-- Display Posts -->
+        <h3>Posts</h3>
+        {{#each user.posts}}
+            <div class="post">
+                <p>{{this}}</p>
+            </div>
+        {{/each}}
+    </div>
+
+</body>
+</html>
