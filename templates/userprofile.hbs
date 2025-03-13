@@ -32,14 +32,17 @@
         <a href="/notifications"><div style="width: 213px; height: 30px; left: 115px; top: 583px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Notifications</div></a>
 
         {{#if user}}
-            <a href="/profile"><div style="width: 213px; height: 30px; left: 115px; top: 669px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">My profile</div></a>
-        {{/if}}
-
-        {{#if user}}
-            <a href="/logout"><div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Logout</div></a>
-        {{else}}
-            <a href="/login"><div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Login</div></a>
-        {{/if}}
+    <a href="/profile">
+        <div style="width: 213px; height: 30px; left: 115px; top: 669px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">My profile</div>
+    </a>
+    <a href="/logout">
+        <div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Logout</div>
+    </a>
+{{else}}
+    <a href="/login">
+        <div style="width: 213px; height: 30px; left: 115px; top: 750px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Login</div>
+    </a>
+{{/if}}
 
         <div style="position: absolute; left: 400px; top: 100px; width: 1200px;">
             <div style="display: flex; align-items: center;">
@@ -53,72 +56,234 @@
                 </div>
             </div>
 
-            <hr style="margin: 20px 0;">
+<hr style="margin: 20px 0;">
 
-            <h2>Posts</h2>
-            <div style="display: flex; flex-wrap: wrap;">
-                {{#if profileUser.posts.length}}
-                    {{#each profileUser.posts}}
-                        <div style="margin: 10px;">
-                            <img src="{{this.image}}" 
-                                 style="width: 200px; height: 200px; border-radius: 10px; cursor: pointer;"
-                                 onclick="openPostModal('{{this.image}}')">
-                        </div>
-                    {{/each}}
-                {{else}}
-                    <p>No posts yet.</p>
-                {{/if}}
+        <h2>Posts</h2> 
+        <div style="display: flex; flex-wrap: wrap;">
+            {{#if profileUser.posts.length}}
+                {{#each profileUser.posts}}
+                    <div style="margin: 10px;">
+                        <img src="{{this.image}}" 
+                             style="width: 200px; height: 200px; border-radius: 10px; cursor: pointer;" 
+                             onclick="openPostModal('{{this.image}}', '{{escapeJS this.caption}}', '{{../profileUser.username}}', '{{escapeJS this.location}}', '{{this._id}}')">
+                    </div>
+                {{/each}}
+            {{else}}
+                <p>No posts yet.</p>
+            {{/if}}
+        </div>
+    </div>
+</div>
+
+<!-- ✅ Post Modal -->
+<div id="postModal" class="modal">
+    <span class="close" onclick="closePostModal()">&times;</span>
+    <div class="modal-content">
+        <div class="modal-left">
+            <img id="postImage" class="post-image">
+        </div>
+        <div class="modal-right">
+            <div class="post-header">
+                <strong id="postUsername"></strong> 
+                <span id="postLocation" class="post-location"></span>
+            </div>
+            <p id="postCaption" class="post-caption"></p>
+            <div id="commentSection" class="comment-section"></div>
+            <div class="comment-input-box">
+                <input type="text" id="commentInput" class="comment-input" placeholder="Add a comment...">
+                <button class="post-btn" onclick="addComment()">Post</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Modal for Enlarged Post -->
-    <div id="postModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closePostModal()">&times;</span>
-            <img id="modalImage" class="modal-image">
-        </div>
-    </div>
+<script>
+let selectedPostId;
 
-    <script>
-        function openPostModal(imageSrc) {
-            document.getElementById("modalImage").src = imageSrc;
-            document.getElementById("postModal").style.display = "block";
-        }
+function openPostModal(image, caption, username, location, postId) {
+    document.getElementById("postImage").src = image;
+    document.getElementById("postCaption").innerText = caption;
+    document.getElementById("postUsername").innerText = username;
+    document.getElementById("postLocation").innerText = location ? " • " + location : ""; 
+    document.getElementById("postModal").style.display = "flex";
+    selectedPostId = postId;
+    fetchComments(postId);
+}
 
-        function closePostModal() {
-            document.getElementById("postModal").style.display = "none";
-        }
-    </script>
+function closePostModal() {
+    document.getElementById("postModal").style.display = "none";
+}
+
+function fetchComments(postId) {
+    fetch(`/get-comments?postId=${postId}`)
+    .then(response => response.json())
+    .then(data => {
+        const commentSection = document.getElementById("commentSection");
+        commentSection.innerHTML = "";
+        data.comments.forEach(comment => {
+            const commentDiv = document.createElement("div");
+            commentDiv.classList.add("comment");
+            commentDiv.innerHTML = `<strong>${comment.username}:</strong> ${comment.text}`;
+            commentSection.appendChild(commentDiv);
+        });
+    });
+}
+
+function addComment() {
+    const commentText = document.getElementById("commentInput").value.trim();
+    if (!commentText) return;
+    fetch("/add-comment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postId: selectedPostId, commentText })
+    })
+    .then(() => {
+        document.getElementById("commentInput").value = "";
+        fetchComments(selectedPostId);
+    });
+}
+</script>
 
     <style>
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.8);
-        }
+        /* ✅ Ensure modal is properly displayed */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+}
 
-        .modal-content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-        }
+/* ✅ Modal content */
+.modal-content {
+    background: white;
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    width: 80%;
+    max-width: 900px;
+    height: 80vh;
+    position: relative;
+}
 
-        .modal-image {
-            max-width: 90%;
-            max-height: 80vh;
-            border-radius: 10px;
-        }
+/* ✅ Close Button (X) */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 30px;
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    z-index: 1100; /* Ensures it's above everything */
+}
+
+.close:hover {
+    color: #ccc;
+}
+
+/* ✅ Left (Image Area) */
+.modal-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: black;
+    overflow: hidden;
+}
+
+.modal-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ✅ Right (Comments & Caption) */
+.modal-right {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    overflow-y: auto;
+    background: white;
+}
+
+/* ✅ Post Header */
+.post-header {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ✅ Username */
+.post-header strong {
+    font-size: 18px;
+}
+
+/* ✅ Location */
+.post-location {
+    color: gray;
+    font-size: 14px;
+}
+
+/* ✅ Caption */
+.post-caption {
+    font-size: 14px;
+    color: black;
+    margin-bottom: 10px;
+}
+
+/* ✅ Comment Section */
+.comment-section {
+    margin-top: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    border-top: 1px solid #ddd;
+    padding-top: 10px;
+}
+
+/* ✅ Individual Comment */
+.comment {
+    padding: 8px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+/* ✅ Comment Input */
+.comment-input-box {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.comment-input {
+    flex: 1;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.post-btn {
+    background-color: #007BFF;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
     </style>
 
 </body>

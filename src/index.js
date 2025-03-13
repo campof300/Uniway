@@ -369,6 +369,44 @@ app.post("/delete-post", isAuthenticated, async (req, res) => {
     }
 });
 
+app.post("/delete-comment", isAuthenticated, async (req, res) => {
+    try {
+        const { commentId, postId } = req.body;
+
+        // ✅ Find the post containing the comment
+        const user = await collection.findOne({ "posts._id": postId });
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        // ✅ Find the post with the comment
+        const post = user.posts.find(post => post._id.toString() === postId);
+        if (!post) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        // ✅ Check if the comment exists & if the user is the owner of the comment
+        const commentIndex = post.comments.findIndex(comment => 
+            comment._id.toString() === commentId && comment.username === req.session.user.username
+        );
+
+        if (commentIndex === -1) {
+            return res.status(403).json({ success: false, message: "Unauthorized or comment not found" });
+        }
+
+        // ✅ Remove the comment from the array
+        post.comments.splice(commentIndex, 1);
+        await user.save();
+
+        res.json({ success: true, message: "Comment deleted successfully" });
+    } catch (error) {
+        console.error("Error deleting comment:", error);
+        res.status(500).json({ success: false, message: "Error deleting comment." });
+    }
+});
+
+
 
 // Display User Profile with Posts
 app.get("/profile/:username", isAuthenticated, async (req, res) => {
@@ -381,12 +419,14 @@ app.get("/profile/:username", isAuthenticated, async (req, res) => {
 
         const isOwnProfile = req.session.user.username === profileUser.username;
         
-        res.render("userprofile", { profileUser, isOwnProfile });
+        // ✅ Pass `user` data to userprofile.hbs
+        res.render("userprofile", { profileUser, user: req.session.user, isOwnProfile });
     } catch (error) {
         console.error("Error fetching user profile:", error);
         res.status(500).send("Error fetching profile");
     }
 });
+
 
 
 server.listen(3000, () => {
