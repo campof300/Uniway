@@ -9,6 +9,11 @@ const collection = require("./mongodb");
 const multer = require("multer");
 const fs = require("fs");
 
+hbs.registerHelper("escapeJS", function (string) {
+    if (!string) return "";  // Handle empty or undefined values
+    return string.replace(/'/g, "\\'").replace(/"/g, '\\"'); // Escape quotes
+});
+
 const app = express();
 const server = http.createServer(app);
 const io = socketIO(server);
@@ -204,6 +209,30 @@ app.post("/profile/update-bio", isAuthenticated, async (req, res) => {
     }
 });
 
+// ✅ Profile Picture Upload Route
+app.post("/profile/upload-pic", isAuthenticated, upload.single("profilePic"), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).send("No file uploaded.");
+        }
+
+        const username = req.session.user.username;
+        const profilePicPath = "/uploads/" + req.file.filename;
+
+        // Update the user's profile picture in the database
+        await collection.updateOne({ username: username }, { $set: { profilePic: profilePicPath } });
+
+        // Update session user data
+        req.session.user.profilePic = profilePicPath;
+
+        res.redirect("/profile"); // Redirect back to the profile page
+    } catch (error) {
+        console.error("Error uploading profile picture:", error);
+        res.status(500).send("Error uploading profile picture.");
+    }
+});
+
+
 // Handle Post Upload
 // Handle Post Upload
 app.post("/add-post", isAuthenticated, upload.single("image"), async (req, res) => {
@@ -240,6 +269,52 @@ app.post("/add-post", isAuthenticated, upload.single("image"), async (req, res) 
     }
 });
 
+// API to Handle Comment Submission
+app.post("/add-comment", isAuthenticated, async (req, res) => {
+    try {
+        const { postId, commentText } = req.body;
+        const username = req.session.user.username;
+
+        if (!commentText.trim()) {
+            return res.status(400).json({ success: false, message: "Comment cannot be empty." });
+        }
+
+        const comment = {
+            username: username,
+            text: commentText,
+            date: new Date()
+        };
+
+        await collection.updateOne(
+            { "posts._id": postId },
+            { $push: { "posts.$.comments": comment } }
+        );
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error adding comment:", error);
+        res.status(500).json({ success: false, message: "Error adding comment." });
+    }
+});
+
+// API to Fetch Comments
+app.get("/get-comments", isAuthenticated, async (req, res) => {
+    try {
+        const postId = req.query.postId;
+        const user = await collection.findOne({ "posts._id": postId }, { "posts.$": 1 });
+
+        if (!user || !user.posts || user.posts.length === 0) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        res.json({ success: true, comments: user.posts[0].comments || [] });
+    } catch (error) {
+        console.error("Error fetching comments:", error);
+        res.status(500).json({ success: false, message: "Error fetching comments." });
+    }
+});
+
+
 // Show Full Post (with Caption & Edit/Delete)
 // Fetch Single Post Page
 app.get("/post/:postId", isAuthenticated, async (req, res) => {
@@ -262,11 +337,11 @@ app.get("/post/:postId", isAuthenticated, async (req, res) => {
 // Edit Post
 app.post("/edit-post", isAuthenticated, async (req, res) => {
     try {
-        const { postId, newCaption } = req.body;
+        const { postId, newCaption, newLocation } = req.body;
 
         await collection.updateOne(
-            { "posts._id": new mongoose.Types.ObjectId(postId) },  // Ensure postId is treated as an ObjectId
-            { $set: { "posts.$.caption": newCaption } }
+            { "posts._id": new mongoose.Types.ObjectId(postId) },
+            { $set: { "posts.$.caption": newCaption, "posts.$.location": newLocation } }
         );
 
         res.json({ success: true });
@@ -277,13 +352,14 @@ app.post("/edit-post", isAuthenticated, async (req, res) => {
 });
 
 
+
 app.post("/delete-post", isAuthenticated, async (req, res) => {
     try {
         const { postId } = req.body;
 
         await collection.updateOne(
             { username: req.session.user.username },
-            { $pull: { posts: { _id: new mongoose.Types.ObjectId(postId) } } }  // Make sure postId is treated correctly
+            { $pull: { posts: { _id: new mongoose.Types.ObjectId(postId) } } }
         );
 
         res.json({ success: true });
@@ -292,6 +368,7 @@ app.post("/delete-post", isAuthenticated, async (req, res) => {
         res.json({ success: false });
     }
 });
+
 
 // Display User Profile with Posts
 app.get("/profile/:username", isAuthenticated, async (req, res) => {
