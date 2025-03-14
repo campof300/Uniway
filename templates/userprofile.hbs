@@ -114,16 +114,34 @@ function closePostModal() {
     document.getElementById("postModal").style.display = "none";
 }
 
+// ✅ Fetch Comments for the Selected Post
 function fetchComments(postId) {
     fetch(`/get-comments?postId=${postId}`)
     .then(response => response.json())
     .then(data => {
         const commentSection = document.getElementById("commentSection");
-        commentSection.innerHTML = "";
+        commentSection.innerHTML = ""; // Clear previous comments
+
+        const loggedInUser = "{{user.username}}"; // Get the logged-in user
+        const postOwner = data.postOwner; // The user who owns the post
+
+        // ✅ Add comments dynamically
         data.comments.forEach(comment => {
             const commentDiv = document.createElement("div");
-            commentDiv.classList.add("comment");
-            commentDiv.innerHTML = `<strong>${comment.username}:</strong> ${comment.text}`;
+            commentDiv.classList.add("comment-container");
+
+            // ✅ Allow comment deletion if user is the post owner OR the comment owner
+            let deleteButton = "";
+            if (comment.username === loggedInUser || postOwner === loggedInUser) {
+                deleteButton = `
+                    <span class="delete-btn" onclick="deleteComment('${comment._id}', '${postId}')">🗑</span>
+                `;
+            }
+
+            commentDiv.innerHTML = `
+                <strong>${comment.username}</strong>: ${comment.text}
+                ${deleteButton}
+            `;
             commentSection.appendChild(commentDiv);
         });
     });
@@ -142,7 +160,37 @@ function addComment() {
         fetchComments(selectedPostId);
     });
 }
+
+// ✅ Delete Comment Function
+function deleteComment(commentId, postId) {
+    console.log("Attempting to delete comment:", commentId, "from post:", postId); // ✅ Debugging log
+
+    if (!confirm("Are you sure you want to delete this comment?")) return;
+
+    fetch("/delete-comment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ commentId, postId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log("Comment deleted successfully!"); // ✅ Debugging log
+            fetchComments(postId); // ✅ Refresh comments
+        } else {
+            console.error("Error deleting comment:", data.message); // ✅ Debugging log
+            alert("Error deleting comment.");
+        }
+    })
+    .catch(error => {
+        console.error("Request failed:", error); // ✅ Debugging log
+        alert("Error deleting comment.");
+    });
+}
+
 </script>
+
+
 
     <style>
         /* ✅ Ensure modal is properly displayed */
@@ -282,6 +330,21 @@ function addComment() {
     border-radius: 5px;
     cursor: pointer;
     margin-left: 5px;
+}
+
+/* ✅ Hide the delete button by default */
+.delete-btn {
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    cursor: pointer;
+    font-size: 14px;
+    color: red;
+    margin-left: 8px;
+}
+
+/* ✅ Show the bin when hovering over the comment */
+.comment-container:hover .delete-btn {
+    opacity: 1;
 }
 
     </style>

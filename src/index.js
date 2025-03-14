@@ -301,19 +301,75 @@ app.post("/add-comment", isAuthenticated, async (req, res) => {
 app.get("/get-comments", isAuthenticated, async (req, res) => {
     try {
         const postId = req.query.postId;
-        const user = await collection.findOne({ "posts._id": postId }, { "posts.$": 1 });
 
-        if (!user || !user.posts || user.posts.length === 0) {
+        // ✅ Find the post and retrieve its owner
+        const userWithPost = await collection.findOne({ "posts._id": postId }, { "posts.$": 1, username: 1 });
+
+        if (!userWithPost || !userWithPost.posts || userWithPost.posts.length === 0) {
             return res.status(404).json({ success: false, message: "Post not found" });
         }
 
-        res.json({ success: true, comments: user.posts[0].comments || [] });
+        const post = userWithPost.posts[0];
+
+        res.json({
+            success: true,
+            comments: post.comments || [],
+            postOwner: userWithPost.username // ✅ Pass the post owner's username
+        });
     } catch (error) {
         console.error("Error fetching comments:", error);
         res.status(500).json({ success: false, message: "Error fetching comments." });
     }
 });
 
+
+
+app.post("/delete-comment", isAuthenticated, async (req, res) => {
+    try {
+        const { commentId, postId } = req.body;
+        console.log("Deleting comment:", commentId, "from post:", postId);
+
+        // ✅ Find the user who owns the post
+        const userWithPost = await collection.findOne({ "posts._id": postId });
+
+        if (!userWithPost) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        // ✅ Find the specific post
+        const post = userWithPost.posts.find(p => p._id.toString() === postId);
+        if (!post) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        // ✅ Find the comment inside the post
+        const commentIndex = post.comments.findIndex(c => c._id.toString() === commentId);
+        if (commentIndex === -1) {
+            return res.status(404).json({ success: false, message: "Comment not found" });
+        }
+
+        // ✅ Check if the request user is:
+        // - The **owner of the post**
+        // - OR The **author of the comment**
+        const isPostOwner = userWithPost.username === req.session.user.username;
+        const isCommentOwner = post.comments[commentIndex].username === req.session.user.username;
+
+        if (!isPostOwner && !isCommentOwner) {
+            return res.status(403).json({ success: false, message: "Unauthorized to delete this comment" });
+        }
+
+        // ✅ Remove the comment
+        post.comments.splice(commentIndex, 1);
+        await userWithPost.save();
+
+        console.log("Comment deleted successfully.");
+        res.json({ success: true, message: "Comment deleted successfully" });
+
+    } catch (error) {
+        console.error("Error deleting comment:", error);
+        res.status(500).json({ success: false, message: "Error deleting comment." });
+    }
+});
 
 // Show Full Post (with Caption & Edit/Delete)
 // Fetch Single Post Page
@@ -374,27 +430,38 @@ app.post("/delete-comment", isAuthenticated, async (req, res) => {
         const { commentId, postId } = req.body;
         console.log("Deleting comment:", commentId, "from post:", postId);
 
-        // ✅ Find the post containing the comment
-        const user = await collection.findOne({ "posts._id": postId });
+        // ✅ Find the post
+        const userWithPost = await collection.findOne({ "posts._id": postId });
 
-        if (!user) return res.status(404).json({ success: false, message: "Post not found" });
-
-        // ✅ Find the post inside user's posts
-        const post = user.posts.find(post => post._id.toString() === postId);
-        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
-
-        // ✅ Find the comment and verify user owns it
-        const commentIndex = post.comments.findIndex(comment => 
-            comment._id.toString() === commentId && comment.username === req.session.user.username
-        );
-
-        if (commentIndex === -1) {
-            return res.status(403).json({ success: false, message: "Unauthorized or comment not found" });
+        if (!userWithPost) {
+            return res.status(404).json({ success: false, message: "Post not found" });
         }
 
-        // ✅ Remove the comment from the array
+        // ✅ Find the specific post
+        const post = userWithPost.posts.find(p => p._id.toString() === postId);
+        if (!post) {
+            return res.status(404).json({ success: false, message: "Post not found" });
+        }
+
+        // ✅ Find the comment inside the post
+        const commentIndex = post.comments.findIndex(c => c._id.toString() === commentId);
+        if (commentIndex === -1) {
+            return res.status(404).json({ success: false, message: "Comment not found" });
+        }
+
+        // ✅ Check if the request user is:
+        // - The **owner of the post**
+        // - OR The **author of the comment**
+        const isPostOwner = userWithPost.username === req.session.user.username;
+        const isCommentOwner = post.comments[commentIndex].username === req.session.user.username;
+
+        if (!isPostOwner && !isCommentOwner) {
+            return res.status(403).json({ success: false, message: "Unauthorized to delete this comment" });
+        }
+
+        // ✅ Remove the comment
         post.comments.splice(commentIndex, 1);
-        await user.save();
+        await userWithPost.save();
 
         console.log("Comment deleted successfully.");
         res.json({ success: true, message: "Comment deleted successfully" });
@@ -404,6 +471,7 @@ app.post("/delete-comment", isAuthenticated, async (req, res) => {
         res.status(500).json({ success: false, message: "Error deleting comment." });
     }
 });
+
 
 
 
