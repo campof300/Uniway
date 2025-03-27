@@ -5,13 +5,31 @@ const http = require("http");
 const socketIO = require("socket.io");
 const session = require("express-session");
 const mongoose = require("mongoose"); 
-const collection = require("./mongodb");
+
+// Set strictQuery before any mongoose operations
+mongoose.set('strictQuery', true);
+
+const { UserCollection, RoommateCollection } = require("./mongodb");
 const multer = require("multer");
 const fs = require("fs");
+
+// Register partials directory
+hbs.registerPartials(path.join(__dirname, '../templates/partials'));
 
 hbs.registerHelper("escapeJS", function (string) {
     if (!string) return "";  // Handle empty or undefined values
     return string.replace(/'/g, "\\'").replace(/"/g, '\\"'); // Escape quotes
+});
+
+// ✅ Register "ne" helper to check if two values are not equal
+hbs.registerHelper("ne", function (a, b) {
+    return a !== b;
+});
+
+// Register includes helper to check if a value exists in an array
+hbs.registerHelper("includes", function (array, value) {
+    if (!array || !Array.isArray(array)) return false;
+    return array.some(item => item.toString() === value.toString());
 });
 
 const app = express();
@@ -48,23 +66,160 @@ app.use(
 // Serve static files
 app.use(express.static(path.join(__dirname, '../public')));
 
+// Store active chat rooms with their locations
+const activeRooms = new Map();
+
+// Store user locations
+const userLocations = new Map();
+
 io.on("connection", function(socket){
     console.log("A user connected");
 
-    socket.on("newuser",function(username){
-        socket.broadcast.emit("update", username + " joined the conversation");
+    socket.on("join-room", function(data){
+        const { room, username, location } = data;
+        socket.join(room);
+        
+        // Store user's location
+        if (location) {
+            userLocations.set(username, location);
+        }
+        
+        // Update active rooms
+        if (!activeRooms.has(room)) {
+            activeRooms.set(room, {
+                id: room,
+                name: getRoomName(room),
+                users: new Map(),
+                location: location || null // Use first user's location as room location
+            });
+        }
+        
+        const roomData = activeRooms.get(room);
+        roomData.users.set(username, {
+            joinedAt: new Date(),
+            location: location || null
+        });
+        
+        // Emit updated room info to all clients
+        io.emit('rooms-update', Array.from(activeRooms.values()).map(room => ({
+            id: room.id,
+            name: room.name,
+            activeUsers: room.users.size,
+            location: room.location
+        })));
+        
+        socket.to(room).emit("update", username + " joined the " + room + " chat");
     });
-    socket.on("exituser",function(username){
-        socket.broadcast.emit("update", username + " left the conversation");
+
+    socket.on("exituser", function(data){
+        const { room, username } = data;
+        socket.leave(room);
+        
+        // Update active rooms
+        if (activeRooms.has(room)) {
+            const roomData = activeRooms.get(room);
+            roomData.users.delete(username);
+            
+            if (roomData.users.size === 0) {
+                activeRooms.delete(room);
+            }
+            
+            // Emit updated room info
+            io.emit('rooms-update', Array.from(activeRooms.values()).map(room => ({
+                id: room.id,
+                name: room.name,
+                activeUsers: room.users.size,
+                location: room.location
+            })));
+        }
+        
+        // Remove user's location
+        userLocations.delete(username);
+        
+        socket.to(room).emit("update", username + " left the " + room + " chat");
     });
-    socket.on("chat",function(message){
-        socket.broadcast.emit("chat", message);
+
+    socket.on("chat", function(message){
+        const { room } = message;
+        io.to(room).emit("chat", message);
     });
 
     socket.on("disconnect", () => {
         console.log("User disconnected");
+        // Could add cleanup here if needed
     });
 });
+
+// Helper function to get room display name
+function getRoomName(roomId) {
+    const names = {
+        'global': '🌍 Global Chat',
+        'english': '🇬🇧 English Chat',
+        'scottish': '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scottish Chat',
+        'french': '🇫🇷 French Chat'
+    };
+    return names[roomId] || 'Chat Room';
+}
+
+// API endpoint to get nearby rooms
+app.get("/api/nearby-rooms", async (req, res) => {
+    try {
+        const { lat, lon } = req.query;
+        const userLat = parseFloat(lat);
+        const userLon = parseFloat(lon);
+        
+        if (isNaN(userLat) || isNaN(userLon)) {
+            return res.status(400).json({ error: "Invalid coordinates" });
+        }
+        
+        // Convert activeRooms to array and add distance
+        const nearbyRooms = Array.from(activeRooms.values())
+            .map(room => {
+                // Get the average location of all users in the room
+                let avgLat = 0, avgLon = 0, count = 0;
+                room.users.forEach(userData => {
+                    if (userData.location) {
+                        avgLat += userData.location.latitude;
+                        avgLon += userData.location.longitude;
+                        count++;
+                    }
+                });
+                
+                if (count > 0) {
+                    avgLat /= count;
+                    avgLon /= count;
+                    
+                    return {
+                        id: room.id,
+                        name: room.name,
+                        activeUsers: room.users.size,
+                        distance: calculateDistance(userLat, userLon, avgLat, avgLon)
+                    };
+                }
+                return null;
+            })
+            .filter(room => room !== null && room.distance <= 50) // Show rooms within 50km
+            .sort((a, b) => a.distance - b.distance);
+        
+        res.json(nearbyRooms);
+    } catch (error) {
+        console.error("Error getting nearby rooms:", error);
+        res.status(500).json({ error: "Server error" });
+    }
+});
+
+// Helper function to calculate distance between two points
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
 
 const templatePath = path.join(__dirname, '../templates');
 
@@ -90,23 +245,125 @@ app.get("/signup", (req, res) => {
     res.render("signup");
 });
 
-app.get("/home", isAuthenticated, (req, res) => {
-    res.render("home", { user: req.session.user });
+// Helper function to calculate distance between two points in miles
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 3959; // Earth's radius in miles
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+app.get("/home", isAuthenticated, async (req, res) => {
+    try {
+        // Get the current user with populated friends
+        const user = await UserCollection.findById(req.session.user._id)
+            .populate({ 
+                path: "friends", 
+                model: UserCollection.modelName,
+                select: "username profilePic posts location"
+            });
+
+        let allPosts = [...user.posts]; // Start with user's own posts
+
+        // Add friends' posts
+        user.friends.forEach(friend => {
+            if (friend.posts && friend.posts.length > 0) {
+                friend.posts.forEach(post => {
+                    allPosts.push({
+                        ...post.toObject(),
+                        username: friend.username,
+                        profilePic: friend.profilePic,
+                        isFromFriend: true
+                    });
+                });
+            }
+        });
+
+        // Check if user has valid location coordinates
+        const hasValidLocation = !!(
+            user.location?.coordinates?.latitude && 
+            user.location?.coordinates?.longitude && 
+            !isNaN(user.location.coordinates.latitude) && 
+            !isNaN(user.location.coordinates.longitude)
+        );
+
+        // Find nearby users (within 50km radius)
+        if (hasValidLocation) {
+            const nearbyUsers = await UserCollection.find({
+                _id: { $nin: [...user.friends.map(f => f._id), user._id] },
+                'location.coordinates': { $exists: true },
+                $and: [
+                    { 'location.coordinates.latitude': { $exists: true }},
+                    { 'location.coordinates.longitude': { $exists: true }}
+                ]
+            }).select("username profilePic posts location");
+
+            // Filter users by distance and add their posts
+            nearbyUsers.forEach(nearbyUser => {
+                if (nearbyUser.location && nearbyUser.location.coordinates) {
+                    const distance = calculateDistance(
+                        user.location.coordinates.latitude,
+                        user.location.coordinates.longitude,
+                        nearbyUser.location.coordinates.latitude,
+                        nearbyUser.location.coordinates.longitude
+                    );
+
+                    // If user is within 50km, add their posts
+                    if (distance <= 50) {
+                        nearbyUser.posts.forEach(post => {
+                            allPosts.push({
+                                ...post.toObject(),
+                                username: nearbyUser.username,
+                                profilePic: nearbyUser.profilePic,
+                                distance: Math.round(distance),
+                                isNearby: true
+                            });
+                        });
+                    }
+                }
+            });
+        }
+
+        // Sort posts by date (newest first)
+        allPosts.sort((a, b) => b.date - a.date);
+
+        res.render("home", { 
+            user,
+            posts: allPosts,
+            hasLocation: hasValidLocation
+        });
+    } catch (error) {
+        console.error("Error fetching home feed:", error);
+        res.status(500).send("Error loading home feed.");
+    }
 });
 
 app.get("/chat", isAuthenticated, (req, res) => {
-    res.render("chat");
+    res.render("chat", { user: req.session.user });
 });
 
 app.get("/explore", isAuthenticated, (req, res) => {
-    res.render("explore");
+    res.render("explore", { 
+        user: req.session.user,
+        mapApiKey: process.env.GOOGLE_MAPS_API_KEY 
+    });
 });
 
 app.get("/add-post", isAuthenticated, (req, res) => {
     res.render("addpost");
 });
 
+app.get("/support", isAuthenticated, (req, res) => {
+    res.render("support", { user: req.session.user });
+});
+
 app.post("/signup", async (req, res) => {
+    try {
     const data = {
         username: req.body.username,
         firstname: req.body.firstname,
@@ -115,18 +372,31 @@ app.post("/signup", async (req, res) => {
         password: req.body.password,
         bio: "",
         profilePic: "/images/default-avatar.png",
-        posts: []
-    };
+            location: {
+                city: "",
+                country: "",
+                coordinates: {
+                    latitude: null,
+                    longitude: null
+                }
+            },
+            posts: [],
+            friends: [],
+            friendRequests: []
+        };
 
-    await collection.insertMany([data]);
-
-    req.session.user = data;
+        const newUser = await UserCollection.create(data);
+        req.session.user = newUser;
     res.redirect("/home");
+    } catch (error) {
+        console.error("Signup error:", error);
+        res.status(500).send("Error during signup: " + error.message);
+    }
 });
 
 app.post("/login", async (req, res) => {
     try {
-        const check = await collection.findOne({ username: req.body.username });
+        const check = await UserCollection.findOne({ username: req.body.username });
 
         if (check && check.password === req.body.password) {
             req.session.user = check;
@@ -148,7 +418,7 @@ app.get("/logout", (req, res) => {
 
 // 1️⃣ Render the search page
 app.get("/search", isAuthenticated, (req, res) => {
-    res.render("search"); // No users needed initially, users appear dynamically
+    res.render("search", { user: req.session.user }); // Pass the user object to the template
 });
 
 // 2️⃣ API to fetch usernames in real time
@@ -157,7 +427,7 @@ app.get("/search-users", isAuthenticated, async (req, res) => {
         const query = req.query.username;
         if (!query) return res.json([]); // Return empty array if no input
 
-        const users = await collection.find(
+        const users = await UserCollection.find(
             { username: { $regex: query, $options: "i" } }, 
             { username: 1, profilePic: 1, _id: 0 } // Only fetch username & profile pic
         );
@@ -173,7 +443,7 @@ app.get("/search-users", isAuthenticated, async (req, res) => {
 // Show user profile
 app.get("/profile", isAuthenticated, async (req, res) => {
     try {
-        const user = await collection.findOne({ username: req.session.user.username });
+        const user = await UserCollection.findOne({ username: req.session.user.username });
 
         res.render("profile", { user });
     } catch (error) {
@@ -197,9 +467,9 @@ app.post("/profile/update-bio", isAuthenticated, async (req, res) => {
             return res.status(400).send("Bio cannot be empty.");
         }
 
-        await collection.updateOne({ username: username }, { $set: { bio: newBio } });
+        await UserCollection.updateOne({ username: username }, { $set: { bio: newBio } });
 
-        const updatedUser = await collection.findOne({ username: username });
+        const updatedUser = await UserCollection.findOne({ username: username });
         req.session.user = updatedUser;
 
         res.redirect("/profile");
@@ -220,7 +490,7 @@ app.post("/profile/upload-pic", isAuthenticated, upload.single("profilePic"), as
         const profilePicPath = "/uploads/" + req.file.filename;
 
         // Update the user's profile picture in the database
-        await collection.updateOne({ username: username }, { $set: { profilePic: profilePicPath } });
+        await UserCollection.updateOne({ username: username }, { $set: { profilePic: profilePicPath } });
 
         // Update session user data
         req.session.user.profilePic = profilePicPath;
@@ -254,12 +524,12 @@ app.post("/add-post", isAuthenticated, upload.single("image"), async (req, res) 
             date: new Date(),
         };
 
-        await collection.updateOne(
+        await UserCollection.updateOne(
             { username: username },
             { $push: { posts: newPost } }
         );
 
-        const updatedUser = await collection.findOne({ username: username });
+        const updatedUser = await UserCollection.findOne({ username: username });
         req.session.user = updatedUser;
 
         res.redirect("/profile");
@@ -285,7 +555,7 @@ app.post("/add-comment", isAuthenticated, async (req, res) => {
             date: new Date()
         };
 
-        await collection.updateOne(
+        await UserCollection.updateOne(
             { "posts._id": postId },
             { $push: { "posts.$.comments": comment } }
         );
@@ -303,7 +573,7 @@ app.get("/get-comments", isAuthenticated, async (req, res) => {
         const postId = req.query.postId;
 
         // ✅ Find the post and retrieve its owner
-        const userWithPost = await collection.findOne({ "posts._id": postId }, { "posts.$": 1, username: 1 });
+        const userWithPost = await UserCollection.findOne({ "posts._id": postId }, { "posts.$": 1, username: 1 });
 
         if (!userWithPost || !userWithPost.posts || userWithPost.posts.length === 0) {
             return res.status(404).json({ success: false, message: "Post not found" });
@@ -330,7 +600,7 @@ app.post("/delete-comment", isAuthenticated, async (req, res) => {
         console.log("Deleting comment:", commentId, "from post:", postId);
 
         // ✅ Find the user who owns the post
-        const userWithPost = await collection.findOne({ "posts._id": postId });
+        const userWithPost = await UserCollection.findOne({ "posts._id": postId });
 
         if (!userWithPost) {
             return res.status(404).json({ success: false, message: "Post not found" });
@@ -376,7 +646,7 @@ app.post("/delete-comment", isAuthenticated, async (req, res) => {
 app.get("/post/:postId", isAuthenticated, async (req, res) => {
     try {
         const postId = req.params.postId;
-        const user = await collection.findOne({ "posts._id": postId }, { "posts.$": 1 });
+        const user = await UserCollection.findOne({ "posts._id": postId }, { "posts.$": 1 });
 
         if (!user || !user.posts || user.posts.length === 0) {
             return res.status(404).send("Post not found");
@@ -395,7 +665,7 @@ app.post("/edit-post", isAuthenticated, async (req, res) => {
     try {
         const { postId, newCaption, newLocation } = req.body;
 
-        await collection.updateOne(
+        await UserCollection.updateOne(
             { "posts._id": new mongoose.Types.ObjectId(postId) },
             { $set: { "posts.$.caption": newCaption, "posts.$.location": newLocation } }
         );
@@ -413,7 +683,7 @@ app.post("/delete-post", isAuthenticated, async (req, res) => {
     try {
         const { postId } = req.body;
 
-        await collection.updateOne(
+        await UserCollection.updateOne(
             { username: req.session.user.username },
             { $pull: { posts: { _id: new mongoose.Types.ObjectId(postId) } } }
         );
@@ -431,7 +701,7 @@ app.post("/delete-comment", isAuthenticated, async (req, res) => {
         console.log("Deleting comment:", commentId, "from post:", postId);
 
         // ✅ Find the post
-        const userWithPost = await collection.findOne({ "posts._id": postId });
+        const userWithPost = await UserCollection.findOne({ "posts._id": postId });
 
         if (!userWithPost) {
             return res.status(404).json({ success: false, message: "Post not found" });
@@ -479,7 +749,7 @@ app.post("/delete-comment", isAuthenticated, async (req, res) => {
 // Display User Profile with Posts
 app.get("/profile/:username", isAuthenticated, async (req, res) => {
     try {
-        const profileUser = await collection.findOne({ username: req.params.username });
+        const profileUser = await UserCollection.findOne({ username: req.params.username });
 
         if (!profileUser) {
             return res.status(404).send("User not found");
@@ -495,7 +765,391 @@ app.get("/profile/:username", isAuthenticated, async (req, res) => {
     }
 });
 
+app.post("/send-friend-request", isAuthenticated, async (req, res) => {
+    try {
+        const { targetUserId } = req.body;
+        const senderId = req.session.user._id;
 
+        // Check if request already exists
+        const targetUser = await UserCollection.findById(targetUserId);
+        if (targetUser.friendRequests.includes(senderId)) {
+            return res.json({ success: false, message: "Friend request already sent" });
+        }
+
+        // Add request to target user's friendRequests
+        await UserCollection.findByIdAndUpdate(targetUserId, {
+            $addToSet: { friendRequests: senderId }
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error sending friend request:", error);
+        res.status(500).json({ success: false });
+    }
+});
+
+app.get("/notifications", isAuthenticated, async (req, res) => {
+    try {
+        const user = await UserCollection.findById(req.session.user._id)
+            .populate({ path: "friendRequests", model: UserCollection.modelName, select: "username profilePic" });
+
+        res.render("notifications", { user, friendRequests: user.friendRequests });
+
+    } catch (error) {
+        console.error("Error fetching notifications:", error);
+        res.status(500).send("Error fetching notifications.");
+    }
+});
+
+
+
+
+app.post("/handle-friend-request", isAuthenticated, async (req, res) => {
+    try {
+        const { senderId, action } = req.body;
+        const recipientId = req.session.user._id;
+
+        const recipient = await UserCollection.findById(recipientId);
+        const sender = await UserCollection.findById(senderId);
+
+        if (!recipient || !sender) {
+            return res.status(404).json({ success: false, message: "User not found." });
+        }
+
+        // Remove request from recipient's list
+        recipient.friendRequests = recipient.friendRequests.filter(id => id.toString() !== senderId);
+
+        if (action === "accept") {
+            recipient.friends.push(senderId);
+            sender.friends.push(recipientId);
+            await sender.save();
+        }
+
+        await recipient.save();
+        res.json({ success: true, message: action === "accept" ? "Friend request accepted!" : "Friend request declined." });
+
+    } catch (error) {
+        console.error("Error handling friend request:", error);
+        res.status(500).json({ success: false, message: "Error handling friend request." });
+    }
+});
+
+// Roommate finder routes
+app.get('/roommate-finder', (req, res) => {
+    res.render('roommate-finder', { user: req.session.user });
+});
+
+app.get('/create-roommate-profile', (req, res) => {
+    res.render('create-roommate-profile', { user: req.session.user });
+});
+
+// Get roommate profiles
+app.get('/api/roommate-profiles', async (req, res) => {
+    try {
+        const filters = req.query;
+        let query = {};
+
+        // Apply filters if they exist
+        if (filters.university) {
+            query.university = filters.university;
+        }
+        if (filters.studyLevel) {
+            query.studyLevel = filters.studyLevel;
+        }
+        if (filters.religion) {
+            query.religion = filters.religion;
+        }
+        if (filters.minBudget || filters.maxBudget) {
+            query.budget = {};
+            if (filters.minBudget) query.budget.$gte = parseInt(filters.minBudget);
+            if (filters.maxBudget) query.budget.$lte = parseInt(filters.maxBudget);
+        }
+        if (filters.moveInDate) {
+            query.moveInDate = { $gte: new Date(filters.moveInDate) };
+        }
+
+        // Get only roommate profiles from the RoommateCollection
+        const profiles = await RoommateCollection.find(query).lean();
+
+        if (!profiles || profiles.length === 0) {
+            return res.json([]); // Return empty array if no roommate profiles found
+        }
+
+        // Transform profiles for response
+        const transformedProfiles = profiles.map(profile => ({
+            id: profile._id,
+            username: profile.username,
+            name: profile.name || profile.username,
+            university: profile.university || 'Not specified',
+            studyLevel: profile.studyLevel || 'Not specified',
+            city: profile.city || 'Not specified',
+            preferredAreas: profile.preferredAreas || [],
+            budget: profile.budget || 'Not specified',
+            moveInDate: profile.moveInDate || 'Not specified',
+            cleanliness: profile.cleanliness || 'Not specified',
+            schedule: profile.schedule || 'Not specified',
+            smoking: profile.smoking || 'Not specified',
+            profilePic: profile.profilePic || '/images/default-avatar.png'
+        }));
+
+        res.json(transformedProfiles);
+    } catch (error) {
+        console.error('Error fetching roommate profiles:', error);
+        res.status(500).json({ error: 'Failed to fetch profiles' });
+    }
+});
+
+// View full roommate profile
+app.get('/roommate-profile/:username', isAuthenticated, async (req, res) => {
+    try {
+        // Find the roommate profile
+        const roommateProfile = await RoommateCollection.findOne({ username: req.params.username });
+        
+        if (!roommateProfile) {
+            return res.status(404).render("error", { 
+                message: "Roommate profile not found",
+                error: { status: 404, stack: "" }
+            });
+        }
+
+        // Get the user's basic profile info as well
+        const userProfile = await UserCollection.findOne({ username: req.params.username });
+
+        res.render("userprofile", { 
+            user: req.session.user,
+            profileUser: userProfile,
+            roommateProfile: roommateProfile,
+            isRoommateProfile: true
+        });
+    } catch (error) {
+        console.error("Error fetching roommate profile:", error);
+        res.status(500).render("error", { 
+            message: "Error fetching roommate profile",
+            error: { status: 500, stack: process.env.NODE_ENV === 'development' ? error.stack : "" }
+        });
+    }
+});
+
+// Create roommate profile
+app.post('/create-roommate-profile', isAuthenticated, async (req, res) => {
+    try {
+        const profileData = {
+            ...req.body,
+            userId: req.session.user._id,
+            username: req.session.user.username,
+            profilePic: req.session.user.profilePic,
+            createdAt: new Date()
+        };
+
+        await RoommateCollection.create(profileData);
+        res.json({ success: true });
+    } catch (error) {
+        console.error('Error creating roommate profile:', error);
+        res.status(500).json({ success: false, error: 'Failed to create profile' });
+    }
+});
+
+// Accept Friend Request
+app.post("/accept-friend-request", isAuthenticated, async (req, res) => {
+    try {
+        const { senderId } = req.body;
+        const receiverId = req.session.user._id;
+
+        // Remove request from friendRequests
+        await UserCollection.findByIdAndUpdate(receiverId, {
+            $pull: { friendRequests: senderId }
+        });
+
+        // Add both users to each other's friends list
+        await UserCollection.findByIdAndUpdate(receiverId, {
+            $addToSet: { friends: senderId }
+        });
+
+        await UserCollection.findByIdAndUpdate(senderId, {
+            $addToSet: { friends: receiverId }
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error accepting friend request:", error);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Reject Friend Request
+app.post("/reject-friend-request", isAuthenticated, async (req, res) => {
+    try {
+        const { senderId } = req.body;
+        const receiverId = req.session.user._id;
+
+        // Remove request from friendRequests
+        await UserCollection.findByIdAndUpdate(receiverId, {
+            $pull: { friendRequests: senderId }
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error rejecting friend request:", error);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Get Friend Requests
+app.get("/friend-requests", isAuthenticated, async (req, res) => {
+    try {
+        const user = await UserCollection.findById(req.session.user._id)
+            .populate({ path: "friendRequests", model: UserCollection.modelName, select: "username profilePic" });
+        
+        res.json({ friendRequests: user.friendRequests });
+    } catch (error) {
+        console.error("Error fetching friend requests:", error);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Update user location
+app.post("/update-location", isAuthenticated, async (req, res) => {
+    try {
+        const { latitude, longitude, city, country } = req.body;
+        
+        await UserCollection.findByIdAndUpdate(req.session.user._id, {
+            $set: {
+                'location.coordinates': { latitude, longitude },
+                'location.city': city,
+                'location.country': country
+            }
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error updating location:", error);
+        res.status(500).json({ success: false });
+    }
+});
+
+// Get nearby users route
+app.get('/get-nearby-users', isAuthenticated, async (req, res) => {
+    try {
+        const currentUser = await UserCollection.findOne({ username: req.session.user.username });
+        
+        if (!currentUser.location?.coordinates?.latitude || !currentUser.location?.coordinates?.longitude) {
+            return res.json({ users: [] });
+        }
+
+        // Find all users except current user who have location enabled
+        const nearbyUsers = await UserCollection.find({
+            username: { $ne: currentUser.username },
+            'location.coordinates.latitude': { $exists: true },
+            'location.coordinates.longitude': { $exists: true },
+            _id: { $nin: currentUser.friends || [] } // Exclude friends
+        }).toArray();
+
+        // Calculate distances and filter users within 10 miles
+        const usersWithinRange = nearbyUsers
+            .map(user => {
+                const distance = calculateDistance(
+                    currentUser.location.coordinates.latitude,
+                    currentUser.location.coordinates.longitude,
+                    user.location.coordinates.latitude,
+                    user.location.coordinates.longitude
+                );
+                return { ...user, distance };
+            })
+            .filter(user => user.distance <= 10)
+            .sort((a, b) => a.distance - b.distance)
+            .map(user => ({
+                _id: user._id,
+                username: user.username,
+                profilePic: user.profilePic,
+                distance: user.distance
+            }));
+
+        res.json({ users: usersWithinRange });
+    } catch (error) {
+        console.error('Error getting nearby users:', error);
+        res.status(500).json({ error: 'Failed to get nearby users' });
+    }
+});
+
+// Search users endpoint
+app.get("/api/search", async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) {
+            return res.json([]);
+        }
+
+        // Search for users where username matches the query pattern
+        const users = await UserCollection.find({
+            username: { $regex: query, $options: 'i' }  // case-insensitive search
+        }).limit(10).select('username firstname lastname profilePic university').lean();
+
+        // Format the results
+        const results = users.map(user => ({
+            name: user.username,
+            type: user.university || 'Student',
+            image: user.profilePic || '/images/default-avatar.png',
+            url: `/userprofile/${user.username}`,  // Update URL format
+            fullName: `${user.firstname || ''} ${user.lastname || ''}`.trim()
+        }));
+
+        res.json(results);
+    } catch (error) {
+        console.error('Search error:', error);
+        res.status(500).json({ error: 'Search failed' });
+    }
+});
+
+// Daily Life page route
+app.get('/daily-life', (req, res) => {
+    res.render('daily-life');
+});
+
+// Add supermarket API endpoint
+app.get('/api/nearby-supermarkets', async (req, res) => {
+    try {
+        const { lat, lng } = req.query;
+        
+        // Simulated nearby supermarkets (in production, this would use a real API)
+        const supermarkets = [
+            { name: "Tesco", distance: "0.3 miles" },
+            { name: "ASDA", distance: "0.5 miles" },
+            { name: "Sainsbury's", distance: "0.7 miles" },
+            { name: "Aldi", distance: "1.2 miles" },
+            { name: "Lidl", distance: "1.5 miles" }
+        ];
+        
+        res.json(supermarkets);
+    } catch (error) {
+        console.error('Error fetching nearby supermarkets:', error);
+        res.status(500).json({ error: 'Failed to fetch nearby supermarkets' });
+    }
+});
+
+// User profile route
+app.get("/userprofile/:username", isAuthenticated, async (req, res) => {
+    try {
+        const profileUser = await UserCollection.findOne({ username: req.params.username });
+        
+        if (!profileUser) {
+            return res.status(404).render("error", { 
+                message: "User not found",
+                error: { status: 404, stack: "" }
+            });
+        }
+
+        res.render("userprofile", { 
+            user: req.session.user,
+            profileUser: profileUser
+        });
+    } catch (error) {
+        console.error("Error fetching user profile:", error);
+        res.status(500).render("error", { 
+            message: "Error fetching user profile",
+            error: { status: 500, stack: process.env.NODE_ENV === 'development' ? error.stack : "" }
+        });
+    }
+});
 
 server.listen(3000, () => {
     console.log("Server running on port 3000");

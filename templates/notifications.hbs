@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE-edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <style>
+        .notifications-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .notifications-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+
+        .friend-requests-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            margin-top: 30px;
+        }
+
+        .friend-requests-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .friend-request-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            transition: background-color 0.2s;
+        }
+
+        .friend-request-item:last-child {
+            border-bottom: none;
+        }
+
+        .friend-request-item:hover {
+            background-color: #f9fafb;
+        }
+
+        .request-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-pic {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .username {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .accept-btn, .reject-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .accept-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+        }
+
+        .accept-btn:hover {
+            background: #4f46e5;
+        }
+
+        .reject-btn {
+            background: white;
+            color: #dc2626;
+            border: 1px solid #dc2626;
+        }
+
+        .reject-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .no-requests {
+            color: #6b7280;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .notifications-container {
+                padding: 0 15px;
+            }
+
+            .friend-request-item {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .request-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item active">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                {{#if user}}
+                    <a href="/profile" class="nav-item">
+                        <img src="/images/Myprofile.png" alt="Profile">
+                        <span>My Profile</span>
+                    </a>
+                {{/if}}
+            </nav>
+
+            <div class="sidebar-footer">
+                {{#if user}}
+                    <a href="/logout" class="nav-item">
+                        <img src="/images/logout.png" alt="Logout">
+                        <span>Logout</span>
+                    </a>
+                {{else}}
+                    <a href="/login" class="nav-item">
+                        <img src="/images/login.png" alt="Login">
+                        <span>Login</span>
+                    </a>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="notifications-container">
+                <h1>Notifications</h1>
+                
+                <!-- Friend Requests Section -->
+                <div class="friend-requests-section">
+                    <h2>Friend Requests</h2>
+                    {{#if friendRequests.length}}
+                        <div class="friend-requests-list">
+                            {{#each friendRequests}}
+                                <div class="friend-request-item" data-user-id="{{this._id}}">
+                                    <div class="request-info">
+                                        <img src="{{this.profilePic}}" alt="{{this.username}}" class="profile-pic">
+                                        <span class="username">{{this.username}}</span>
+                                    </div>
+                                    <div class="request-actions">
+                                        <button class="accept-btn" onclick="handleFriendRequest('{{this._id}}', 'accept')">Accept</button>
+                                        <button class="reject-btn" onclick="handleFriendRequest('{{this._id}}', 'reject')">Reject</button>
+                                    </div>
+                                </div>
+                            {{/each}}
+                        </div>
+                    {{else}}
+                        <p class="no-requests">No pending friend requests</p>
+                    {{/if}}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function handleFriendRequest(senderId, action) {
+            try {
+                const endpoint = action === 'accept' ? '/accept-friend-request' : '/reject-friend-request';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ senderId })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Remove the friend request item from the DOM
+                    const requestItem = document.querySelector(`[data-user-id="${senderId}"]`);
+                    requestItem.remove();
+
+                    // If no more requests, show the "no requests" message
+                    const requestsList = document.querySelector('.friend-requests-list');
+                    if (requestsList && requestsList.children.length === 0) {
+                        const noRequests = document.createElement('p');
+                        noRequests.className = 'no-requests';
+                        noRequests.textContent = 'No pending friend requests';
+                        document.querySelector('.friend-requests-section').appendChild(noRequests);
+                    }
+                } else {
+                    alert('Failed to ' + action + ' friend request');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to ' + action + ' friend request');
+            }
+        }
+    </script>
+</body>
+</html>

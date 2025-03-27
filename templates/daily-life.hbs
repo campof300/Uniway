@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Life | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/daily-life.css">
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/daily-life" class="nav-item active">
+                    <img src="/images/Daily.png" alt="Daily Life">
+                    <span>Daily Life</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                <a href="/profile" class="nav-item">
+                    <img src="/images/Myprofile.png" alt="Profile">
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="daily-life-container">
+                <div class="section-header">
+                    <h1>Daily Life</h1>
+                    <p>Your daily companion for university life</p>
+                </div>
+
+                <!-- Food Suggestions Section -->
+                <div class="food-suggestions">
+                    <div class="food-suggestions-header">
+                        <h2>Today's Food Suggestions</h2>
+                        <span class="date-display"></span>
+                    </div>
+                    <div class="food-categories">
+                        <div class="food-category">
+                            <h3>🍳 Breakfast</h3>
+                            <div class="food-items" id="breakfastSuggestions"></div>
+                        </div>
+                        <div class="food-category">
+                            <h3>🥗 Lunch</h3>
+                            <div class="food-items" id="lunchSuggestions"></div>
+                        </div>
+                        <div class="food-category">
+                            <h3>🍝 Dinner</h3>
+                            <div class="food-items" id="dinnerSuggestions"></div>
+                        </div>
+                        <div class="food-category">
+                            <h3>🍪 Snacks</h3>
+                            <div class="food-items" id="snackSuggestions"></div>
+                        </div>
+                    </div>
+                    <button id="refreshSuggestions" class="refresh-suggestions">
+                        Get New Suggestions
+                    </button>
+                </div>
+
+                <!-- Other Daily Life Sections can be added here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Food suggestions data with dietary options
+        const foodSuggestions = {
+            breakfast: [
+                { 
+                    name: "Overnight Oats",
+                    description: "Prep the night before with oats, milk, and toppings",
+                    price: "£1-2",
+                    recipe: "Mix 1/2 cup oats with 1/2 cup milk, add honey and fruits",
+                    dietary: ["vegetarian", "vegan-option", "dairy-free-option"],
+                    ingredients: ["oats", "milk", "honey", "fruits"],
+                    prepTime: "5 mins (+overnight)"
+                },
+                { 
+                    name: "Protein Pancakes",
+                    description: "High-protein breakfast to start your day",
+                    price: "£2-3",
+                    recipe: "Mix protein powder with banana, eggs, and oats. Cook on non-stick pan",
+                    dietary: ["vegetarian"],
+                    ingredients: ["protein powder", "banana", "eggs", "oats"],
+                    prepTime: "15 mins"
+                },
+                { 
+                    name: "Tofu Scramble",
+                    description: "Vegan alternative to scrambled eggs",
+                    price: "£2-3",
+                    recipe: "Crumble tofu, add turmeric and veggies. Season well",
+                    dietary: ["vegan", "gluten-free", "dairy-free"],
+                    ingredients: ["tofu", "turmeric", "vegetables", "spices"],
+                    prepTime: "10 mins"
+                },
+                { 
+                    name: "Yogurt Parfait",
+                    description: "Healthy and customizable breakfast",
+                    price: "£2-3",
+                    recipe: "Layer yogurt with granola and fresh fruits",
+                    dietary: ["vegetarian", "gluten-free-option"],
+                    ingredients: ["yogurt", "granola", "fruits", "honey"],
+                    prepTime: "5 mins"
+                }
+            ],
+            lunch: [
+                { 
+                    name: "Buddha Bowl",
+                    description: "Nutritious and filling",
+                    price: "£3-4",
+                    recipe: "Cook quinoa, roast vegetables, add chickpeas and tahini dressing",
+                    dietary: ["vegan", "gluten-free", "dairy-free"],
+                    ingredients: ["quinoa", "vegetables", "chickpeas", "tahini"],
+                    prepTime: "25 mins"
+                },
+                { 
+                    name: "Chicken Wrap",
+                    description: "High protein lunch option",
+                    price: "£3-4",
+                    recipe: "Grill chicken, add salad and sauce in wrap",
+                    dietary: ["dairy-free-option"],
+                    ingredients: ["chicken", "wrap", "salad", "sauce"],
+                    prepTime: "15 mins"
+                },
+                { 
+                    name: "Veggie Pasta Salad",
+                    description: "Great for meal prep",
+                    price: "£2-3",
+                    recipe: "Cook pasta, mix with vegetables and Italian dressing",
+                    dietary: ["vegetarian", "vegan-option"],
+                    ingredients: ["pasta", "vegetables", "dressing"],
+                    prepTime: "20 mins"
+                }
+            ],
+            dinner: [
+                { 
+                    name: "Chickpea Curry",
+                    description: "Warming and filling",
+                    price: "£3-4",
+                    recipe: "Simmer chickpeas in curry sauce with rice",
+                    dietary: ["vegan", "gluten-free", "dairy-free"],
+                    ingredients: ["chickpeas", "coconut milk", "curry paste", "rice"],
+                    prepTime: "30 mins"
+                },
+                { 
+                    name: "Stir-Fry Noodles",
+                    description: "Quick and customizable",
+                    price: "£3-5",
+                    recipe: "Stir-fry vegetables with noodles and sauce",
+                    dietary: ["vegetarian-option", "vegan-option"],
+                    ingredients: ["noodles", "vegetables", "sauce"],
+                    prepTime: "15 mins"
+                },
+                { 
+                    name: "Baked Salmon",
+                    description: "Healthy protein option",
+                    price: "£4-6",
+                    recipe: "Bake salmon with lemon and herbs",
+                    dietary: ["gluten-free", "dairy-free"],
+                    ingredients: ["salmon", "lemon", "herbs"],
+                    prepTime: "20 mins"
+                }
+            ],
+            snacks: [
+                { 
+                    name: "Energy Balls",
+                    description: "Perfect study snack",
+                    price: "£1-2",
+                    recipe: "Blend dates, nuts, and cocoa powder",
+                    dietary: ["vegan", "gluten-free", "dairy-free"],
+                    ingredients: ["dates", "nuts", "cocoa powder"],
+                    prepTime: "10 mins"
+                },
+                { 
+                    name: "Greek Yogurt Parfait",
+                    description: "Protein-rich snack",
+                    price: "£2-3",
+                    recipe: "Layer Greek yogurt with honey and berries",
+                    dietary: ["vegetarian", "gluten-free"],
+                    ingredients: ["Greek yogurt", "honey", "berries"],
+                    prepTime: "5 mins"
+                },
+                { 
+                    name: "Hummus & Veggies",
+                    description: "Healthy and filling",
+                    price: "£2-3",
+                    recipe: "Serve hummus with cut vegetables",
+                    dietary: ["vegan", "gluten-free", "dairy-free"],
+                    ingredients: ["hummus", "vegetables"],
+                    prepTime: "5 mins"
+                }
+            ]
+        };
+
+        // Dietary preferences
+        const dietaryOptions = [
+            { id: 'vegetarian', label: 'Vegetarian', emoji: '🥗' },
+            { id: 'vegan', label: 'Vegan', emoji: '🌱' },
+            { id: 'gluten-free', label: 'Gluten Free', emoji: '🌾' },
+            { id: 'dairy-free', label: 'Dairy Free', emoji: '🥛' }
+        ];
+
+        // Add user preferences and history tracking
+        let userPreferences = {
+            dietary: [],
+            favoriteCategories: [],
+            mealHistory: [],
+            priceRange: 'medium' // low, medium, high
+        };
+
+        // Function to save user preferences
+        function saveUserPreferences() {
+            localStorage.setItem('userFoodPreferences', JSON.stringify(userPreferences));
+        }
+
+        // Function to load user preferences
+        function loadUserPreferences() {
+            const saved = localStorage.getItem('userFoodPreferences');
+            if (saved) {
+                userPreferences = JSON.parse(saved);
+            }
+        }
+
+        // Function to update meal history
+        function updateMealHistory(meal) {
+            const today = new Date().toISOString().split('T')[0];
+            userPreferences.mealHistory = userPreferences.mealHistory.filter(m => 
+                m.date !== today
+            );
+            userPreferences.mealHistory.push({
+                date: today,
+                meal: meal.name,
+                category: Object.keys(foodSuggestions).find(cat => 
+                    foodSuggestions[cat].some(m => m.name === meal.name)
+                )
+            });
+            saveUserPreferences();
+        }
+
+        // Function to get meal frequency
+        function getMealFrequency(mealName) {
+            return userPreferences.mealHistory.filter(m => m.meal === mealName).length;
+        }
+
+        // Function to get eligible meals with weights
+        function getEligibleMealsWithWeights(category, selectedDiets) {
+            return foodSuggestions[category]
+                .filter(meal => matchesDietary(meal, selectedDiets))
+                .map(meal => ({
+                    ...meal,
+                    weight: calculateMealWeight(meal)
+                }));
+        }
+
+        // Function to calculate meal weight based on various factors
+        function calculateMealWeight(meal) {
+            let weight = 1;
+            
+            // Reduce weight if meal was recently suggested
+            const frequency = getMealFrequency(meal.name);
+            weight *= Math.max(0.1, 1 - (frequency * 0.2));
+
+            // Adjust weight based on price range preference
+            const price = parseInt(meal.price.split('-')[0].replace('£', ''));
+            if (userPreferences.priceRange === 'low' && price > 2) weight *= 0.5;
+            if (userPreferences.priceRange === 'high' && price < 3) weight *= 0.5;
+
+            // Adjust weight based on favorite categories
+            const category = Object.keys(foodSuggestions).find(cat => 
+                foodSuggestions[cat].some(m => m.name === meal.name)
+            );
+            if (userPreferences.favoriteCategories.includes(category)) {
+                weight *= 1.5;
+            }
+
+            return weight;
+        }
+
+        // Function to get random suggestion with weights
+        function getWeightedRandomSuggestion(eligibleMeals) {
+            const totalWeight = eligibleMeals.reduce((sum, meal) => sum + meal.weight, 0);
+            let random = Math.random() * totalWeight;
+            
+            for (const meal of eligibleMeals) {
+                random -= meal.weight;
+                if (random <= 0) return meal;
+            }
+            
+            return eligibleMeals[0];
+        }
+
+        // Function to display the current date
+        function updateDateDisplay() {
+            const dateDisplay = document.querySelector('.date-display');
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateDisplay.textContent = new Date().toLocaleDateString('en-GB', options);
+        }
+
+        // Function to check if a meal matches dietary preferences
+        function matchesDietary(meal, selectedDiets) {
+            if (!selectedDiets || selectedDiets.length === 0) return true;
+            return selectedDiets.every(diet => 
+                meal.dietary.includes(diet) || meal.dietary.includes(diet + '-option')
+            );
+        }
+
+        // Supermarket data structure
+        const supermarkets = {
+            tesco: { name: "Tesco", color: "#00539f" },
+            asda: { name: "ASDA", color: "#78BE20" },
+            sainsburys: { name: "Sainsbury's", color: "#F06B1E" },
+            aldi: { name: "Aldi", color: "#00477D" },
+            lidl: { name: "Lidl", color: "#0050AA" }
+        };
+
+        // Function to get user's location
+        async function getUserLocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject('Geolocation is not supported by your browser');
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    position => resolve(position.coords),
+                    error => reject(error)
+                );
+            });
+        }
+
+        // Function to find nearby supermarkets
+        async function findNearbySupermarkets(latitude, longitude) {
+            try {
+                const response = await fetch(`/api/nearby-supermarkets?lat=${latitude}&lng=${longitude}`);
+                return await response.json();
+            } catch (error) {
+                console.error('Error finding nearby supermarkets:', error);
+                return [];
+            }
+        }
+
+        // Function to compare prices
+        async function comparePrices(ingredients) {
+            try {
+                const coords = await getUserLocation();
+                const nearbySupermarkets = await findNearbySupermarkets(coords.latitude, coords.longitude);
+
+                // Simulate price comparison (replace with actual API calls)
+                const comparison = await Promise.all(ingredients.map(async ingredient => {
+                    const prices = nearbySupermarkets.map(store => ({
+                        store: store.name,
+                        price: (Math.random() * 3 + 0.5).toFixed(2), // Simulate prices between £0.50 and £3.50
+                        inStock: Math.random() > 0.1 // 90% chance of being in stock
+                    }));
+
+                    return {
+                        ingredient,
+                        prices: prices.sort((a, b) => parseFloat(a.price) - parseFloat(b.price))
+                    };
+                }));
+
+                return comparison;
+            } catch (error) {
+                console.error('Error in comparePrices:', error);
+                return null;
+            }
+        }
+
+        // Function to show price comparison
+        async function showPriceComparison(button, ingredients) {
+            const container = button.nextElementSibling;
+            container.innerHTML = '<div class="loading-prices">Finding best prices nearby...</div>';
+            
+            try {
+                const comparison = await comparePrices(ingredients);
+                if (!comparison) {
+                    container.innerHTML = '<div class="price-error">Unable to fetch price comparison. Please try again later.</div>';
+                    return;
+                }
+
+                let html = '<div class="price-comparison-results">';
+                comparison.forEach(item => {
+                    html += `
+                        <div class="ingredient-prices">
+                            <h4>${item.ingredient}</h4>
+                            <div class="store-prices">
+                                ${item.prices.map(price => `
+                                    <div class="store-price ${!price.inStock ? 'out-of-stock' : ''}">
+                                        <span class="store-name">${price.store}</span>
+                                        <span class="price">£${price.price}</span>
+                                        ${!price.inStock ? '<span class="stock-status">Out of stock</span>' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error in showPriceComparison:', error);
+                container.innerHTML = '<div class="price-error">Error fetching prices. Please check your location settings and try again.</div>';
+            }
+        }
+
+        // Update the food item display to include price comparison
+        function updateFoodItemDisplay(container, suggestion) {
+            container.innerHTML = `
+                <div class="food-item">
+                    <div class="food-item-header">
+                        <span class="food-name">${suggestion.name}</span>
+                        <span class="food-price">${suggestion.price}</span>
+                    </div>
+                    <p class="food-description">${suggestion.description}</p>
+                    <div class="food-details">
+                        <div class="dietary-tags">
+                            ${suggestion.dietary.map(diet => 
+                                `<span class="dietary-tag ${diet.split('-')[0]}">${diet.replace('-option', ' optional')}</span>`
+                            ).join('')}
+                        </div>
+                        <div class="recipe-info">
+                            <p><strong>Recipe:</strong> ${suggestion.recipe}</p>
+                            <p><strong>Prep Time:</strong> ${suggestion.prepTime}</p>
+                            <p><strong>Ingredients:</strong> ${suggestion.ingredients.join(', ')}</p>
+                        </div>
+                        <button class="compare-prices-btn" data-ingredients='${JSON.stringify(suggestion.ingredients)}'>
+                            Compare Ingredient Prices
+                        </button>
+                        <div class="price-comparison-container"></div>
+                    </div>
+                </div>
+            `;
+
+            // Add event listener to the newly created button
+            const button = container.querySelector('.compare-prices-btn');
+            button.addEventListener('click', function() {
+                const ingredients = JSON.parse(this.dataset.ingredients);
+                showPriceComparison(this, ingredients);
+            });
+        }
+
+        // Update the getRandomSuggestions function
+        function getRandomSuggestions() {
+            const selectedDiets = Array.from(document.querySelectorAll('.dietary-checkbox:checked'))
+                .map(checkbox => checkbox.value);
+
+            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            categories.forEach(category => {
+                const container = document.getElementById(`${category}Suggestions`);
+                const eligibleMeals = getEligibleMealsWithWeights(category, selectedDiets);
+
+                if (eligibleMeals.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-suggestions">
+                            No ${category} suggestions available for selected dietary preferences.
+                            Try adjusting your preferences.
+                        </div>
+                    `;
+                    return;
+                }
+
+                const suggestion = getWeightedRandomSuggestion(eligibleMeals);
+                updateFoodItemDisplay(container, suggestion);
+                updateMealHistory(suggestion);
+            });
+        }
+
+        // Initialize food suggestions
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDateDisplay();
+            loadUserPreferences();
+
+            // Add dietary preference checkboxes
+            const dietaryContainer = document.createElement('div');
+            dietaryContainer.className = 'dietary-preferences';
+            dietaryContainer.innerHTML = `
+                <h3>Dietary Preferences</h3>
+                <div class="dietary-options">
+                    ${dietaryOptions.map(option => `
+                        <label class="dietary-option">
+                            <input type="checkbox" class="dietary-checkbox" value="${option.id}"
+                                ${userPreferences.dietary.includes(option.id) ? 'checked' : ''}>
+                            <span>${option.emoji} ${option.label}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                <div class="price-range">
+                    <h3>Price Range</h3>
+                    <select id="priceRangeSelect">
+                        <option value="low" ${userPreferences.priceRange === 'low' ? 'selected' : ''}>Budget Friendly</option>
+                        <option value="medium" ${userPreferences.priceRange === 'medium' ? 'selected' : ''}>Balanced</option>
+                        <option value="high" ${userPreferences.priceRange === 'high' ? 'selected' : ''}>Premium</option>
+                    </select>
+                </div>
+            `;
+
+            // Insert dietary options after the header
+            const foodSuggestionsHeader = document.querySelector('.food-suggestions-header');
+            foodSuggestionsHeader.after(dietaryContainer);
+
+            // Add event listeners
+            document.querySelectorAll('.dietary-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    userPreferences.dietary = Array.from(document.querySelectorAll('.dietary-checkbox:checked'))
+                        .map(cb => cb.value);
+                    saveUserPreferences();
+                    getRandomSuggestions();
+                });
+            });
+
+            document.getElementById('priceRangeSelect').addEventListener('change', (e) => {
+                userPreferences.priceRange = e.target.value;
+                saveUserPreferences();
+                getRandomSuggestions();
+            });
+
+            // Initial suggestions
+            getRandomSuggestions();
+
+            // Refresh suggestions button
+            document.getElementById('refreshSuggestions').addEventListener('click', getRandomSuggestions);
+        });
+    </script>
+
+    <style>
+        /* Add to existing styles */
+        .compare-prices-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .compare-prices-btn:hover {
+            background-color: #45a049;
+        }
+
+        .price-comparison-container {
+            margin-top: 1rem;
+        }
+
+        .loading-prices {
+            text-align: center;
+            color: #666;
+            padding: 1rem;
+            font-style: italic;
+        }
+
+        .price-comparison-results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .ingredient-prices {
+            margin-bottom: 1rem;
+        }
+
+        .ingredient-prices h4 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .store-prices {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .store-price {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e0e0e0;
+        }
+
+        .store-price.out-of-stock {
+            opacity: 0.7;
+        }
+
+        .store-name {
+            font-weight: 500;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .price {
+            color: #4CAF50;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .stock-status {
+            color: #f44336;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .price-error {
+            color: #f44336;
+            text-align: center;
+            padding: 1rem;
+            background: #fee;
+            border-radius: 4px;
+        }
+    </style>
+</body>
+</html> 

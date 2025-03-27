@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/profile.css">
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                <a href="/profile" class="nav-item active">
+                    <img src="/images/Myprofile.png" alt="Profile">
+                    <span>Profile</span>
+                </a>
+                <a href="/logout" class="nav-item">
+                    <img src="/images/logout.png" alt="Logout">
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="profile-edit-container">
+                <div class="profile-edit-header">
+                    <h1>Edit Profile</h1>
+                    <p class="subtitle">Update your profile information and preferences</p>
+                </div>
+
+                <form id="profileEditForm" class="profile-edit-form">
+                    <!-- Profile Picture Section -->
+                    <div class="form-section">
+                        <h2>Profile Picture</h2>
+                        <div class="profile-picture-upload">
+                            <div class="current-picture">
+                                <img src="{{user.image}}" alt="Current profile picture" id="currentProfilePic">
+                            </div>
+                            <div class="upload-controls">
+                                <label for="profilePic" class="upload-button">
+                                    <span>Change Picture</span>
+                                </label>
+                                <input type="file" id="profilePic" name="profilePic" accept="image/*" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <h2>Basic Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name">Display Name</label>
+                                <input type="text" id="name" name="name" value="{{user.name}}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" id="fullName" name="fullName" value="{{user.fullName}}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" value="{{user.email}}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" value="{{user.phone}}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- University Information Section -->
+                    <div class="form-section">
+                        <h2>University Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="university">University</label>
+                                <input type="text" id="university" name="university" value="{{user.university}}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course">Course</label>
+                                <input type="text" id="course" name="course" value="{{user.course}}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="yearOfStudy">Year of Study</label>
+                                <select id="yearOfStudy" name="yearOfStudy" required>
+                                    <option value="1" {{#if (eq user.yearOfStudy 1)}}selected{{/if}}>Year 1</option>
+                                    <option value="2" {{#if (eq user.yearOfStudy 2)}}selected{{/if}}>Year 2</option>
+                                    <option value="3" {{#if (eq user.yearOfStudy 3)}}selected{{/if}}>Year 3</option>
+                                    <option value="4" {{#if (eq user.yearOfStudy 4)}}selected{{/if}}>Year 4</option>
+                                    <option value="5" {{#if (eq user.yearOfStudy 5)}}selected{{/if}}>Year 5</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bio Section -->
+                    <div class="form-section">
+                        <h2>About Me</h2>
+                        <div class="form-group">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself...">{{user.bio}}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Interests Section -->
+                    <div class="form-section">
+                        <h2>Interests</h2>
+                        <div class="interests-grid">
+                            {{#each interests}}
+                            <label class="interest-checkbox">
+                                <input type="checkbox" name="interests" value="{{this.id}}" 
+                                    {{#if (includes ../user.interests this.id)}}checked{{/if}}>
+                                <span class="interest-label">{{this.name}}</span>
+                            </label>
+                            {{/each}}
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="cancel-button" onclick="window.location.href='/profile'">Cancel</button>
+                        <button type="submit" class="save-button">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Profile picture preview
+        document.getElementById('profilePic').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('currentProfilePic').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form submission
+        document.getElementById('profileEditForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/profile/edit', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    window.location.href = '/profile';
+                } else {
+                    const error = await response.json();
+                    alert(error.message || 'Failed to update profile');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                alert('Failed to update profile. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html> 

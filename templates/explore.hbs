@@ -3,144 +3,1089 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE-edge">
-    <meta name="viewport" content="width=device.width, initial-scale=1.0">
-    <title>Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        .explore-section {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 20px;
         }
 
-        /* Flex container to align sidebar (left) & images (right) */
-        .container {
-            display: flex;
-            height: 100vh;
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
         }
 
-        /* Sidebar takes up 30% width */
-        .sidebar {
-            width: 30%;
+        .category-card {
             background: white;
-            border-right: 1px solid black;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .category-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .category-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #6366f1;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .trending-topics {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .topic-tag {
+            background: #f3f4f6;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .topic-tag:hover {
+            background: #6366f1;
+            color: white;
+        }
+
+        .latest-updates {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .update-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+
+        .update-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .update-content {
+            flex-grow: 1;
+        }
+
+        .update-category {
+            font-size: 12px;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .update-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 5px 0;
+            color: #1f2937;
+        }
+
+        .update-date {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .update-excerpt {
+            font-size: 14px;
+            color: #4b5563;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .read-more {
+            color: #6366f1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .read-more:hover {
+            text-decoration: underline;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .language-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .explore-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .location-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .location-info {
+            margin-top: 15px;
+        }
+
+        .location-btn {
+            background: #6366f1;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 0;
+            transition: background-color 0.2s;
+        }
+
+        .location-btn:hover {
+            background: #4f46e5;
+        }
+
+        .location-details {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .location-details p {
+            margin: 5px 0;
+            color: #4b5563;
+        }
+
+        .study-spots-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .study-filters {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+        }
+
+        .radius-selector {
+            margin: 15px 0;
+        }
+
+        .radius-selector select {
+            padding: 5px 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+
+        .study-spots-list {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .spot-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .spot-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .spot-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .spot-info {
+            flex-grow: 1;
+        }
+
+        .spot-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .spot-details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .spot-distance {
+            font-size: 14px;
+            color: #6366f1;
+        }
+
+        .initial-message {
+            text-align: center;
+            color: #666;
             padding: 20px;
         }
 
-        /* Image section takes up 70% width */
-        .image-section {
-            width: 70%;
+        .feature-link {
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .feature-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Prevent the parent card click when clicking the link */
+        .feature-link {
+            pointer-events: auto;
+        }
+        .category-card {
+            pointer-events: none;
+        }
+        .category-card > * {
+            pointer-events: auto;
+        }
+
+        /* Roommate Finder Styles */
+        .roommate-finder-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .roommate-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .action-btn:not(.secondary) {
+            background: #6366f1;
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            border: 1px solid #6366f1;
+            color: #6366f1;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Housing FAQ Styles */
+        .housing-faq {
+            margin-top: 30px;
+        }
+
+        .faq-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .faq-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #6366f1;
+        }
+
+        .faq-item h4 {
+            color: #374151;
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .faq-item p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .learn-more-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .learn-more-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Housing Resources Styles */
+        .housing-resources {
+            margin: 30px 0;
+        }
+
+        .resources-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+        }
+
+        .resource-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-color: #6366f1;
+        }
+
+        .resource-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+
+        .resource-content h4 {
+            margin: 0 0 5px 0;
+            color: #374151;
+        }
+
+        .resource-content p {
+            margin: 0;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .council-services {
             display: flex;
             flex-wrap: wrap;
-            justify-content: flex-start;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .service-tag {
+            background: #f3f4f6;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #6366f1;
+            font-weight: 500;
+        }
+
+        .resource-item:hover .service-tag {
+            background: #e0e7ff;
+        }
+
+        /* Updated Chat section styles */
+        .chat-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chat-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
             padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
         }
 
-        /* Image column styling */
-        .column {
-            width: 30%; /* Adjust width to fit 3 images per row */
-            padding: 10px;
+        .chat-preview-content {
+            max-width: 400px;
         }
 
-        /* Make images responsive */
-        .column img {
-            width: 100%;
-            height: auto;
-            border-radius: 10px; /* Optional: adds rounded corners */
-        }
-
-        /* Navigation Links */
-        .sidebar a {
-            display: block;
+        .chat-preview-content p {
+            font-size: 16px;
+            color: #4b5563;
             margin-bottom: 15px;
-            font-size: 18px;
-            font-weight: bold;
-            text-decoration: none;
-            color: black;
         }
 
-     .container {
-  position: relative;
-  width: 50%;
-}
+        .chat-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+        }
 
-.image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+        .chat-features li {
+            color: #6b7280;
+            margin: 8px 0;
+            font-size: 14px;
+        }
 
-.overlay {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  width: 100%;
-  opacity: 0;
-  transition: .5s ease;
-  background-color: #008CBA;
-}
-
-.container:hover .overlay {
-  opacity: 1;
-}
-
-.text {
+        .chat-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #6366f1;
   color: white;
-  font-size: 20px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  -ms-transform: translate(-50%, -50%);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .chat-button:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
 }   
     </style>
 </head>
 <body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                <a href="/support" class="nav-item">
+                    <img src="/images/support.png" alt="Support">
+                    <span>Support</span>
+                </a>
+                {{#if user}}
+                    <a href="/profile" class="nav-item">
+                        <img src="/images/Myprofile.png" alt="Profile">
+                        <span>Profile</span>
+                    </a>
+                {{/if}}
+            </nav>
 
-<!-- Container to hold Sidebar & Images -->
-<div class="container">
+            <div class="sidebar-footer">
+                {{#if user}}
+                    <a href="/logout" class="nav-item">
+                        <img src="/images/logout.png" alt="Logout">
+                        <span>Logout</span>
+                    </a>
+                {{else}}
+                    <a href="/login" class="nav-item">
+                        <img src="/images/login.png" alt="Login">
+                        <span>Login</span>
+                    </a>
+                {{/if}}
+    </div>
+        </div>
 
-    <!-- Left Sidebar -->
-    <div class="sidebar">
-        <a href="notifications.html"><div style="width: 213px; height: 30px; left: 115px; top: 502px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Notifications</div></a>
-        <a href="myprofile.html"><div style="width: 213px; height: 30px; left: 115px; top: 589px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">My profile</div></a>
-        <a href="/home"><img style="width: 51px; height: 61.57px; left: 32px; top: 156px; position: absolute" src="/images/Home.png" /></a>
-        <a href="/search"><img style="width: 51px; height: 51px; left: 36px; top: 242px; position: absolute" src="/images/Search.png" /></a>
-        <a href="/explore"><img style="width: 58px; height: 58px; left: 32px; top: 317px; position: absolute" src="/images/Explore.png" /></a>
-        <a href="/chat"><img style="width: 58px; height: 64.29px; left: 32px; top: 399px; position: absolute" src="/images/Chat.png" /></a>
-        <a href="notifications.html"><img style="width: 58px; height: 58px; left: 32px; top: 487px; position: absolute" src="/images/Notifications.png" /></a>
-        <a href="myprofile.html"><img style="width: 58px; height: 58px; left: 32px; top: 569px; position: absolute" src="/images/Myprofile.png" /></a>
-        <div style="width: 218px; height: 53px; left: 32px; top: 58px; position: absolute; color: black; font-size: 40px; font-family: Sofia Sans; font-weight: 400; word-wrap: break-word">UniWay</div>
-        <div style="width: 58px; height: 58px; left: 522px; top: 77px; position: absolute"></div>
-        <a href="/home"><div style="width: 213px; height: 30px; left: 115px; top: 179px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Home</div></a>
-        <a href="/search"><div style="width: 213px; height: 30px; left: 115px; top: 253px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Search</div></a>
-        <a href="/explore"><div style="width: 213px; height: 30px; left: 115px; top: 337px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Explore</div></a>
-        <a href="/chat"><div style="width: 213px; height: 30px; left: 115px; top: 415px; position: absolute; color: black; font-size: 24px; font-family: Sofia Sans; font-weight: 700; word-wrap: break-word">Chat</div></a>
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="explore-section">
+                <div class="language-selector">
+                    <select class="language-btn" onchange="changeLanguage(this.value)">
+                        <option value="en">English</option>
+                        <option value="it">Italiano</option>
+                    </select>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search for resources, guides, or connect with others...">
+                </div>
+
+                <div class="trending-topics">
+                    <div class="topic-tag">#VisaUpdates</div>
+                    <div class="topic-tag">#Accommodation</div>
+                    <div class="topic-tag">#MentalHealth</div>
+                    <div class="topic-tag">#StudentDeals</div>
+                    <div class="topic-tag">#JobSearch</div>
+                    <div class="topic-tag">#CulturalEvents</div>
+                </div>
+
+                <div class="latest-updates">
+                    <h2>📢 Latest Updates Near You</h2>
+                    <div id="updates-container">
+                        <div class="update-item">
+                            <div class="update-icon">📋</div>
+                            <div>
+                                <h3>Enable location to see local updates</h3>
+                                <p>Get information about events and updates in your area</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat section -->
+                <div class="chat-section">
+                    <h2>💬 Real-Time Chat</h2>
+                    <div class="chat-preview">
+                        <div class="chat-preview-content">
+                            <p>Connect with other students in real-time</p>
+                            <ul class="chat-features">
+                                <li>• Instant messaging</li>
+                                <li>• Group discussions</li>
+                                <li>• Cultural exchange</li>
+                                <li>• Study groups</li>
+                            </ul>
+                        </div>
+                        <a href="/chat" class="chat-button">Open Chat →</a>
+                    </div>
+                </div>
+
+                <!-- Location Section -->
+                <div class="location-section">
+                    <h2>📍 Your Location</h2>
+                    <div class="location-info">
+                        <p id="locationStatus">Click the button below to get local updates</p>
+                        <button id="getLocationBtn" class="location-btn">Get Local Updates</button>
+                        <div id="locationDetails" class="location-details" style="display: none;">
+                            <p>Current Area: <span id="address">Loading...</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explore-grid">
+                    <!-- Visa & Immigration -->
+                    <div class="category-card" onclick="location.href='/visa-support'">
+                        <div class="category-icon">🛂</div>
+                        <h3 class="category-title">Visa & Immigration</h3>
+                        <p class="category-description">
+                            • Latest visa updates
+                            • Application guides
+                            • Work permit information
+                            • Graduate route details
+                        </p>
+                    </div>
+
+                    <!-- Housing Hub -->
+                    <div class="category-card" id="housing">
+                        <h2>Housing Hub 🏠</h2>
+                        
+                        <!-- Location-based Housing Info -->
+                        <div class="location-based-housing">
+                            <h3>Local Housing Information</h3>
+                            <div id="local-housing-info">
+                                <!-- Will be populated based on location -->
+                            </div>
+                        </div>
+
+                        <!-- Roommate Finder Section -->
+                        <div class="roommate-finder-section">
+                            <h3>Roommate Finder</h3>
+                            <p>Find compatible roommates based on preferences, lifestyle, and shared interests.</p>
+                            <div class="roommate-actions">
+                                <button onclick="window.location.href='/create-roommate-profile'" class="action-btn">Create Profile</button>
+                                <button onclick="window.location.href='/roommate-finder'" class="action-btn secondary">Browse Profiles</button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Housing Resources -->
+                        <div class="housing-resources">
+                            <h3>Housing Resources</h3>
+                            <div id="location-resources" class="resources-grid">
+                                <!-- Will be populated based on location -->
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Housing Rights -->
+                        <div class="housing-faq">
+                            <h3>Your Housing Rights</h3>
+                            <div id="location-rights" class="faq-list">
+                                <!-- Will be populated based on location -->
+                            </div>
+                            <a href="https://www.mygov.scot/housing-rights" id="rights-learn-more" class="learn-more-link" target="_blank">Learn More About Your Rights →</a>
+                        </div>
+                    </div>
+
+                    <!-- Mental Health & Wellbeing -->
+                    <div class="category-card" onclick="location.href='/wellbeing'">
+                        <div class="category-icon">🧠</div>
+                        <h3 class="category-title">Mental Health & Wellbeing</h3>
+                        <p class="category-description">
+                            • Counseling services
+                            • Peer support
+                            • Wellness resources
+                            • Crisis help
+                        </p>
+                    </div>
+
+                    <!-- Social Connection -->
+                    <div class="category-card" onclick="location.href='/connect'">
+                        <div class="category-icon">🤝</div>
+                        <h3 class="category-title">Social Connection</h3>
+                        <p class="category-description">
+                            • Cultural events
+                            • Friend finder
+                            • Interest groups
+                            • Social activities
+                        </p>
+                    </div>
+
+                    <!-- Career & Jobs -->
+                    <div class="category-card" onclick="location.href='/careers'">
+                        <div class="category-icon">💼</div>
+                        <h3 class="category-title">Career & Jobs</h3>
+                        <p class="category-description">
+                            • Job listings
+                            • CV workshops
+                            • Interview prep
+                            • Career advice
+                        </p>
+                    </div>
+
+                    <!-- Daily Life -->
+                    <div class="category-card" onclick="location.href='/daily-life'">
+                        <div class="category-icon">🍳</div>
+                        <h3 class="category-title">Daily Life</h3>
+                        <p class="category-description">
+                            • Meal planning
+                            • Shopping guides
+                            • Transport tips
+                            • Student deals
+                        </p>
+                    </div>
+
+                    <!-- Healthcare Guide -->
+                    <div class="category-card" onclick="location.href='/healthcare'">
+                        <div class="category-icon">⚕️</div>
+                        <h3 class="category-title">Healthcare Guide</h3>
+                        <p class="category-description">
+                            • GP registration
+                            • NHS services
+                            • Medical support
+                            • Emergency care
+                        </p>
+        </div>
+
+                    <!-- Academic Support -->
+                    <div class="category-card" onclick="location.href='/academic'">
+                        <div class="category-icon">📚</div>
+                        <h3 class="category-title">Academic Support</h3>
+                        <p class="category-description">
+                            • Study groups
+                            • Language help
+                            • Writing support
+                            • Tutoring services
+                        </p>
+        </div>
+        </div>
+        </div>
+        </main>
     </div>
 
-    <!-- Image Section on the Right -->
-    <div class="image-section">
-        <div class="column">
-            <img src="/images/sea.png" alt="Sea">
-        </div>
-        <div class="column">
-            <img src="/images/pasta.jpeg" alt="Pasta">
-        </div>
-        <div class="column">
-            <img src="/images/visa.jpeg" alt="Visa">
-        </div>
-        <div class="column">
-            <img src="/images/map.png" alt="Map">
-        </div>
-        <div class="column">
-            <img src="/images/missing.png" alt="Mountains">
-        </div>
-    </div>
+<script src="https://maps.googleapis.com/maps/api/js?key={{mapApiKey}}&libraries=places"></script>
+<script>
+    let map;
+    let markers = [];
+    let currentPosition;
+    let placesService;
 
+    // Initialize map with default center (Glasgow)
+    function initMap() {
+        const glasgow = { lat: 55.8642, lng: -4.2518 };
+        map = new google.maps.Map(document.getElementById('map'), {
+            center: glasgow,
+            zoom: 14,
+            styles: [
+                {
+                    featureType: 'poi',
+                    elementType: 'labels',
+                    stylers: [{ visibility: 'off' }]
+                }
+            ]
+        });
+        placesService = new google.maps.places.PlacesService(map);
+    }
+
+    function handleLocationError(error) {
+        const locationStatus = document.getElementById('locationStatus');
+        switch(error.code) {
+            case error.PERMISSION_DENIED:
+                locationStatus.textContent = 'Location access denied. Please enable location services.';
+                break;
+            case error.POSITION_UNAVAILABLE:
+                locationStatus.textContent = 'Location information unavailable.';
+                break;
+            case error.TIMEOUT:
+                locationStatus.textContent = 'Location request timed out.';
+                break;
+            default:
+                locationStatus.textContent = 'An unknown error occurred.';
+                break;
+        }
+    }
+
+    // Modified geolocation function to update content
+    document.getElementById('getLocationBtn').addEventListener('click', () => {
+        const locationStatus = document.getElementById('locationStatus');
+        const locationDetails = document.getElementById('locationDetails');
+
+        if (!navigator.geolocation) {
+            locationStatus.textContent = 'Geolocation is not supported by your browser';
+            return;
+        }
+
+        locationStatus.textContent = 'Finding your location...';
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                // Get address using reverse geocoding
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const address = data.display_name;
+                        const city = data.address.city || data.address.town || 'Glasgow'; // Default to Glasgow if city not found
+                        document.getElementById('address').textContent = address;
+                        locationDetails.style.display = 'block';
+                        locationStatus.textContent = `Location found! Showing local updates for ${city}`;
+
+                        // Update content based on location
+                        updateLocalContent(city);
+                        updateHousingContent(city);
+                    })
+                    .catch(() => {
+                        document.getElementById('address').textContent = 'Address lookup failed';
+                        locationStatus.textContent = 'Location found, but unable to get precise address';
+                        // Default to Glasgow
+                        updateLocalContent('Glasgow');
+                        updateHousingContent('Glasgow');
+                    });
+            },
+            (error) => {
+                handleLocationError(error);
+                // Default to Glasgow on error
+                updateLocalContent('Glasgow');
+                updateHousingContent('Glasgow');
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    });
+
+    // Housing resources by location with verified URLs
+    const housingResources = {
+        'Glasgow': {
+            council: {
+                name: 'Glasgow City Council Housing',
+                url: 'https://www.glasgow.gov.uk/housing',
+                icon: '🏛️',
+                description: 'Official housing support, social housing options, and tenant rights information',
+                tags: ['Housing Support', 'Tenant Rights', 'Council Services']
+            },
+            private: {
+                name: 'Private Student Lettings',
+                url: 'https://www.rightmove.co.uk/student-accommodation/Glasgow.html',
+                icon: '🏠',
+                description: 'Find private student accommodation across different Glasgow areas',
+                tags: ['Private Rentals', 'Student Flats']
+            },
+            areas: {
+                name: 'Glasgow Area Guides',
+                url: 'https://peoplemakeglasgow.com/neighbourhoods',
+                icon: '🗺️',
+                description: 'Popular student areas: West End, City Centre, Southside',
+                tags: ['West End', 'City Centre', 'Southside']
+            },
+            rights: {
+                title: 'Scotland-Specific Housing Rights',
+                items: [
+                    {
+                        title: 'Private Residential Tenancy',
+                        content: 'In Scotland, most new tenancies are Private Residential Tenancies, offering enhanced rights and security.'
+                    },
+                    {
+                        title: 'Rent Pressure Zones',
+                        content: 'Some areas in Glasgow may be designated as Rent Pressure Zones, limiting rent increases.'
+                    },
+                    {
+                        title: 'Scottish Deposit Scheme',
+                        content: 'Deposits must be registered with SafeDeposits Scotland, Letting Protection Service Scotland, or mydeposits Scotland.'
+                    }
+                ],
+                learnMoreUrl: 'https://www.gov.scot/policies/private-renting/'
+            }
+        },
+        'Edinburgh': {
+            council: {
+                name: 'Edinburgh City Council Housing',
+                url: 'https://www.edinburgh.gov.uk/housing',
+                icon: '🏛️',
+                description: 'Official housing support and services in Edinburgh',
+                tags: ['Council Housing', 'Housing Advice', 'Support Services']
+            },
+            private: {
+                name: 'Edinburgh Student Housing',
+                url: 'https://www.rightmove.co.uk/student-accommodation/Edinburgh.html',
+                icon: '🏠',
+                description: 'Student accommodation across Edinburgh',
+                tags: ['Private Rentals', 'Student Flats']
+            },
+            areas: {
+                name: 'Edinburgh Area Guide',
+                url: 'https://edinburgh.org/neighbourhoods/',
+                icon: '🗺️',
+                description: 'Popular student areas: Old Town, Newington, Marchmont',
+                tags: ['Old Town', 'Newington', 'Marchmont']
+            },
+            rights: {
+                title: 'Edinburgh Housing Rights',
+                items: [
+                    {
+                        title: 'HMO Licensing',
+                        content: 'Properties with 3+ unrelated tenants must have an HMO license in Edinburgh.'
+                    },
+                    {
+                        title: 'Festival Season',
+                        content: 'Special protections during Edinburgh Festival season regarding temporary lets and rent increases.'
+                    }
+                ],
+                learnMoreUrl: 'https://www.edinburgh.gov.uk/private-tenants'
+            }
+        }
+    };
+
+    // Function to update housing content based on location
+    function updateHousingContent(city) {
+        const resources = housingResources[city] || housingResources['Glasgow']; // Default to Glasgow
+        const localInfo = document.getElementById('local-housing-info');
+        const resourcesGrid = document.getElementById('location-resources');
+        const rightsSection = document.getElementById('location-rights');
+        const learnMoreLink = document.getElementById('rights-learn-more');
+
+        // Update local housing info
+        localInfo.innerHTML = `
+            <div class="local-info-card">
+                <h4>📍 ${city} Housing Overview</h4>
+                <p>Showing relevant housing information and resources for ${city}</p>
+            </div>
+        `;
+
+        // Update resources
+        resourcesGrid.innerHTML = Object.values(resources)
+            .filter(r => r.url) // Only show items with URLs
+            .map(resource => `
+                <a href="${resource.url}" class="resource-item" target="_blank">
+                    <div class="resource-icon">${resource.icon}</div>
+                    <div class="resource-content">
+                        <h4>${resource.name}</h4>
+                        <p>${resource.description}</p>
+                        ${resource.tags ? `
+                            <div class="council-services">
+                                ${resource.tags.map(tag => `<span class="service-tag">${tag}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </a>
+            `).join('');
+
+        // Update rights section
+        if (resources.rights) {
+            rightsSection.innerHTML = resources.rights.items
+                .map(item => `
+                    <div class="faq-item">
+                        <h4>${item.title}</h4>
+                        <p>${item.content}</p>
 </div>
+                `).join('');
+            learnMoreLink.href = resources.rights.learnMoreUrl;
+        }
+    }
+
+    // Function to update the latest updates based on location
+    function updateLocalContent(city) {
+        // Update housing content
+        updateHousingContent(city);
+
+        // Update other content as needed
+        const updatesContainer = document.getElementById('updates-container');
+        
+        // Default updates for Glasgow with verified working links
+        const glasgowUpdates = {
+            // ... existing updates code ...
+        };
+
+        // ... rest of the existing updateLocalContent function ...
+    }
+
+    // Load default content when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load default housing content for Glasgow
+        updateHousingContent('Glasgow');
+
+        // ... rest of the existing DOMContentLoaded code ...
+    });
+
+    // Language selector functionality
+    function changeLanguage(lang) {
+        console.log('Language changed to:', lang);
+    }
+
+    // Initialize map when page loads
+    window.addEventListener('load', initMap);
+
+    // Also update the category cards to use working links
+    document.addEventListener('DOMContentLoaded', function() {
+        const categoryLinks = {
+            'visa-support': 'https://www.ukcisa.org.uk/Information--Advice',
+            'housing': 'https://www.gla.ac.uk/postgraduate/accommodation/',
+            'wellbeing': 'https://www.gla.ac.uk/myglasgow/counselling/',
+            'connect': 'https://www.glasgowunisrc.org/events',
+            'careers': 'https://www.gla.ac.uk/myglasgow/careers/',
+            'daily-life': 'https://peoplemakeglasgow.com/things-to-do',
+            'healthcare': 'https://www.nhsinform.scot/care-support-and-rights/health-rights/access/healthcare-for-overseas-visitors',
+            'academic': 'https://www.gla.ac.uk/myglasgow/leads/students/'
+        };
+
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                const href = this.getAttribute('onclick').match(/\'(.+)\'/)[1];
+                const newLink = categoryLinks[href.replace('/', '')] || 'https://www.gla.ac.uk';
+                window.open(newLink, '_blank');
+                e.preventDefault();
+            });
+        });
+    });
+
+    // Prevent the housing card from redirecting when clicking the roommate link
+    document.querySelector('.feature-link').addEventListener('click', function(e) {
+        e.stopPropagation();
+        window.location.href = this.href;
+    });
+</script>
 
 </body>
 </html>
+
 

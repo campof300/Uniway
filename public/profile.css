@@ -1,27 +1,94 @@
-body {
-    font-family: Arial, sans-serif;
+/* Base Styles */
+* {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #fafafa;
+}
+
+/* Layout */
+.layout-container {
     display: flex;
+    min-height: 100vh;
 }
 
+/* Sidebar Styles */
 .sidebar {
-    width: 250px;
-    background: #f8f8f8;
-    padding: 20px;
+    width: 280px;
+    background: white;
+    border-right: 1px solid #e5e5e5;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    transition: all 0.3s ease;
 }
 
-.sidebar nav a {
+.logo {
+    font-size: 32px;
+    font-family: 'Sofia Sans', sans-serif;
+    padding: 20px 30px;
+    margin-bottom: 20px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-links {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nav-item {
     display: flex;
     align-items: center;
-    padding: 10px 0;
+    padding: 12px 30px;
+    color: #333;
     text-decoration: none;
-    color: black;
+    transition: background-color 0.2s;
+    border-radius: 8px;
+    margin: 0 10px;
 }
 
-.sidebar img {
-    width: 25px;
-    margin-right: 10px;
+.nav-item:hover {
+    background-color: #f5f5f5;
+}
+
+.nav-item img {
+    width: 24px;
+    height: 24px;
+    margin-right: 15px;
+}
+
+.nav-item span {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 0;
+    border-top: 1px solid #e5e5e5;
+}
+
+/* Main Content */
+.main-content {
+    flex-grow: 1;
+    margin-left: 280px;
+    padding: 30px;
+    background-color: #fafafa;
+    display: flex;
+    justify-content: center;
 }
 
 .profile-container {
@@ -49,4 +116,615 @@ body {
     text-decoration: none;
     border-radius: 5px;
 }
+
+/* ✅ Three Dots Button */
+.options-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* ✅ Dropdown Menu */
+.options-menu {
+    display: none;
+    position: absolute;
+    right: 10px;
+    top: 30px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 999;
+}
+
+.options-menu button {
+    display: block;
+    width: 100px;
+    padding: 10px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+}
+
+.options-menu button:hover {
+    background-color: #f0f0f0;
+}
+
+/* ✅ Ensure modal is properly displayed */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+}
+
+/* ✅ Modal content */
+.modal-content {
+    background: white;
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    width: 80%;
+    max-width: 900px;
+    height: 80vh;
+    position: relative;
+}
+
+/* ✅ Close Button (X) */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 30px;
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    z-index: 1100; /* Ensures it's above everything */
+}
+
+.close:hover {
+    color: #ccc;
+}
+
+/* ✅ Left (Image Area) */
+.modal-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: black;
+    overflow: hidden;
+}
+
+.modal-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ✅ Right (Comments & Caption) */
+.modal-right {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    overflow-y: auto;
+    background: white;
+}
+
+.comment-section {
+    margin-top: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 0 5px;
+}
+
+/* ✅ Individual Comment */
+.comment-container {
+    display: flex;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border-bottom: 1px solid #ddd;
+    position: relative;
+    gap: 8px;
+}
+
+.comment-container strong {
+    color: #262626;
+    font-weight: 600;
+    margin-right: 0;
+}
+
+.comment-container .comment-text {
+    color: #262626;
+    flex: 1;
+    word-break: break-word;
+}
+
+/* ✅ Hide the delete button initially */
+.delete-btn {
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    cursor: pointer;
+    font-size: 14px;
+    color: red;
+    margin-left: auto;
+    padding-left: 8px;
+}
+
+/* ✅ Show the delete button when hovering over the comment */
+.comment-container:hover .delete-btn {
+    opacity: 1;
+}
+
+/* ✅ Input & Post Button */
+.comment-input {
+    flex: 1;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.post-btn {
+    background-color: #007BFF;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.post-header {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.post-location {
+    color: gray;
+    font-size: 14px;
+}
+
+/* Individual comment in modal */
+.comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.comment strong {
+    color: #262626;
+    font-weight: 600;
+    margin-right: 0;
+}
+
+.comment .comment-text {
+    color: #262626;
+    flex: 1;
+    word-break: break-word;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 220px;
+    }
+    .main-content {
+        margin-left: 220px;
+    }
+    .logo {
+        font-size: 24px;
+        padding: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 80px;
+    }
+    .main-content {
+        margin-left: 80px;
+    }
+    .logo {
+        font-size: 18px;
+        padding: 10px 5px;
+    }
+    .nav-item span {
+        display: none;
+    }
+    .nav-item {
+        padding: 12px;
+        justify-content: center;
+    }
+    .nav-item img {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .layout-container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 10px;
+    }
+    .logo {
+        font-size: 24px;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+    .nav-links {
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 0 10px;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+}
+
+/* Profile Edit Page Styles */
+.profile-edit-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.profile-edit-header {
+    margin-bottom: 2rem;
+}
+
+.profile-edit-header h1 {
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.profile-edit-header .subtitle {
+    color: #666;
+    font-size: 1rem;
+}
+
+.profile-edit-form {
+    background: #fff;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #eee;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.form-section h2 {
+    font-size: 1.25rem;
+    color: #333;
+    margin-bottom: 1.5rem;
+}
+
+/* Profile Picture Upload */
+.profile-picture-upload {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.current-picture {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #f0f2f5;
+}
+
+.current-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.upload-button {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background-color: #f0f2f5;
+    border-radius: 8px;
+    color: #333;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.upload-button:hover {
+    background-color: #e4e6eb;
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Interests Grid */
+.interests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.interest-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.interest-checkbox:hover {
+    background-color: #e9ecef;
+}
+
+.interest-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+}
+
+.interest-label {
+    color: #333;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.cancel-button,
+.save-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cancel-button {
+    background-color: #f0f2f5;
+    color: #333;
+    border: none;
+}
+
+.cancel-button:hover {
+    background-color: #e4e6eb;
+}
+
+.save-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+}
+
+.save-button:hover {
+    background-color: #0056b3;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .profile-edit-container {
+        padding: 1rem;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-picture-upload {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .interests-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}
+
+/* Posts Grid */
+.posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-top: 20px;
+    padding: 0 20px;
+}
+
+.post-item {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    background-color: #f0f0f0;
+}
+
+.post-item:hover {
+    transform: scale(1.02);
+}
+
+.post-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Profile Section */
+.profile-section {
+    max-width: 935px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.profile-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+    margin-bottom: 30px;
+    padding: 0 20px;
+}
+
+.profile-pic {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-info {
+    flex-grow: 1;
+}
+
+.profile-name-edit {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.profile-name-edit h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.bio {
+    color: #262626;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+/* No Posts Message */
+.posts-grid p {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #8e8e8e;
+    font-size: 16px;
+    padding: 20px;
+}
+
+/* Responsive Grid */
+@media (max-width: 935px) {
+    .posts-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        padding: 0 15px;
+    }
+}
+
+@media (max-width: 600px) {
+    .posts-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 0 10px;
+    }
+
+    .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .profile-name-edit {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* Friend Button */
+.friend-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    background-color: #007BFF;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.friend-btn:hover {
+    background-color: #0056b3;
+}
+
+.friend-btn:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+}
+
+
 

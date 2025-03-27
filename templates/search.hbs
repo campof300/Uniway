@@ -3,106 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search</title>
-    <link rel="stylesheet" href="/profile.css">
-    <script>
-        function searchUsers() {
-            let query = document.getElementById("searchInput").value.trim();
-            let resultsContainer = document.getElementById("searchResults");
+    <title>Search | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/search.css">
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item active">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                {{#if user}}
+                    <a href="/profile" class="nav-item">
+                        <img src="/images/Myprofile.png" alt="Profile">
+                        <span>My Profile</span>
+                    </a>
+                {{/if}}
+            </nav>
 
-            if (query.length === 0) {
-                resultsContainer.innerHTML = "";
+            <div class="sidebar-footer">
+                {{#if user}}
+                    <a href="/logout" class="nav-item">
+                        <img src="/images/logout.png" alt="Logout">
+                        <span>Logout</span>
+                    </a>
+                {{else}}
+                    <a href="/login" class="nav-item">
+                        <img src="/images/login.png" alt="Login">
+                        <span>Login</span>
+                    </a>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="search-container">
+                <div class="search-header">
+                    <h1>Search</h1>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search" autocomplete="off">
+                    <button id="clearSearch" class="clear-search" style="display: none;">×</button>
+                </div>
+
+                <div class="search-content">
+                    <!-- Recent Searches Section -->
+                    <div id="recentSearches" class="recent-searches">
+                        <div class="recent-header">
+                            <h2>Recent</h2>
+                            <button id="clearAll" class="clear-all">Clear All</button>
+                        </div>
+                        <div class="recent-list">
+                            <!-- Recent searches will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Search Results Section -->
+                    <div id="searchResults" class="search-results" style="display: none;">
+                        <!-- Search results will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Store recent searches in localStorage
+        let recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+        const maxRecentSearches = 8;
+
+        // Function to update recent searches display
+        function updateRecentSearches() {
+            const recentList = document.querySelector('.recent-list');
+            recentList.innerHTML = '';
+
+            recentSearches.forEach(search => {
+                const searchItem = document.createElement('div');
+                searchItem.className = 'recent-item';
+                
+                // Create the inner HTML structure
+                const innerHtml = `
+                    <div class="recent-item-content" onclick="navigateToProfile('${search.text}')">
+                        <img src="${search.image || '/images/default-avatar.png'}" alt="${search.text}">
+                        <div class="recent-item-info">
+                            <span class="recent-item-name">${search.text}</span>
+                            ${search.fullName ? `<span class="recent-item-fullname">${search.fullName}</span>` : ''}
+                            <span class="recent-item-type">${search.type}</span>
+                        </div>
+                    </div>
+                    <button class="remove-recent" data-text="${search.text}">×</button>
+                `;
+                
+                searchItem.innerHTML = innerHtml;
+                recentList.appendChild(searchItem);
+            });
+
+            // Update clear all button visibility
+            document.getElementById('clearAll').style.display = recentSearches.length ? 'block' : 'none';
+        }
+
+        // Add navigation function
+        function navigateToProfile(username) {
+            window.location.href = `/userprofile/${username}`;
+        }
+
+        // Search input handling
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearch');
+        const searchResults = document.getElementById('searchResults');
+        const recentSearchesSection = document.getElementById('recentSearches');
+        let searchTimeout;
+
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.trim();
+            clearSearchBtn.style.display = query ? 'block' : 'none';
+
+            // Clear previous timeout
+            clearTimeout(searchTimeout);
+
+            if (query) {
+                recentSearchesSection.style.display = 'none';
+                searchResults.style.display = 'block';
+                
+                // Add loading state
+                searchResults.innerHTML = '<div class="loading">Searching...</div>';
+                
+                // Debounce the search to avoid too many requests
+                searchTimeout = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                        const results = await response.json();
+                        displaySearchResults(results);
+                    } catch (error) {
+                        console.error('Search error:', error);
+                        searchResults.innerHTML = '<div class="no-results">Search failed. Please try again.</div>';
+                    }
+                }, 300); // Wait 300ms after last keystroke before searching
+            } else {
+                recentSearchesSection.style.display = 'block';
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Clear search input
+        clearSearchBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            clearSearchBtn.style.display = 'none';
+            recentSearchesSection.style.display = 'block';
+            searchResults.style.display = 'none';
+        });
+
+        // Clear all recent searches
+        document.getElementById('clearAll').addEventListener('click', function() {
+            recentSearches = [];
+            localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+            updateRecentSearches();
+        });
+
+        // Remove individual recent search
+        document.querySelector('.recent-list').addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-recent')) {
+                const searchText = e.target.dataset.text;
+                recentSearches = recentSearches.filter(search => search.text !== searchText);
+                localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+                updateRecentSearches();
+            }
+        });
+
+        // Display search results
+        function displaySearchResults(results) {
+            searchResults.innerHTML = '';
+            
+            if (results.length === 0) {
+                searchResults.innerHTML = '<div class="no-results">No users found</div>';
                 return;
             }
 
-            fetch(`/search-users?username=${query}`)
-                .then(response => response.json())
-                .then(users => {
-                    resultsContainer.innerHTML = ""; // Clear previous results
-                    if (users.length === 0) {
-                        resultsContainer.innerHTML = "<p>No users found</p>";
-                        return;
-                    }
-
-                    users.forEach(user => {
-                        let userItem = document.createElement("div");
-                        userItem.classList.add("search-item");
-                        userItem.innerHTML = `
-                            <img src="${user.profilePic || '/images/default-avatar.png'}" class="search-avatar">
-                            <span>${user.username}</span>
-                        `;
-                        userItem.onclick = function() {
-                            window.location.href = "/profile/" + user.username;
-                        };
-                        resultsContainer.appendChild(userItem);
-                    });
-                })
-                .catch(error => console.error("Error fetching users:", error));
+            results.forEach(result => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'search-result-item';
+                resultItem.innerHTML = `
+                    <img src="${result.image || '/images/default-avatar.png'}" alt="${result.name}">
+                    <div class="result-info">
+                        <span class="result-name">${result.name}</span>
+                        ${result.fullName ? `<span class="result-fullname">${result.fullName}</span>` : ''}
+                        <span class="result-type">${result.type}</span>
+                    </div>
+                `;
+                
+                resultItem.addEventListener('click', () => {
+                    // Add to recent searches
+                    const newSearch = {
+                        text: result.name,
+                        type: result.type,
+                        image: result.image,
+                        fullName: result.fullName
+                    };
+                    
+                    recentSearches = [newSearch, ...recentSearches.filter(search => 
+                        search.text !== newSearch.text
+                    )].slice(0, maxRecentSearches);
+                    
+                    localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+                    
+                    // Navigate to result page
+                    window.location.href = result.url;
+                });
+                
+                searchResults.appendChild(resultItem);
+            });
         }
+
+        // Initial load of recent searches
+        updateRecentSearches();
     </script>
-    <style>
-        .search-container {
-            width: 50%;
-            margin: auto;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .search-box {
-            width: 80%;
-            padding: 10px;
-            font-size: 16px;
-            border: 1px solid gray;
-            border-radius: 5px;
-            outline: none;
-        }
-
-        .search-results {
-            width: 80%;
-            background: white;
-            margin: auto;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-            border-radius: 5px;
-            max-height: 300px;
-            overflow-y: auto;
-            text-align: left;
-        }
-
-        .search-item {
-            display: flex;
-            align-items: center;
-            padding: 10px;
-            cursor: pointer;
-            border-bottom: 1px solid #ccc;
-        }
-
-        .search-item:hover {
-            background: lightgray;
-        }
-
-        .search-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            margin-right: 10px;
-        }
-
-        p {
-            color: gray;
-            font-size: 14px;
-            text-align: center;
-            padding: 10px;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="search-container">
-        <h2>Search for Users</h2>
-        <input type="text" id="searchInput" class="search-box" placeholder="Search username..." onkeyup="searchUsers()">
-        <div id="searchResults" class="search-results"></div>
-    </div>
-
 </body>
 </html>
 

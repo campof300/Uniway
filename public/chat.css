@@ -9,160 +9,302 @@ body {
     height: 100vh;
     display: flex;
     justify-content: center;
+    background: #f0f2f5;
 }
 
 .app {
-    position: fixed;
     width: 100%;
-    height: 100%;
-    max-width: 600px;
-    background: #fff;
-    border-left: 1px solid #eee;
-    border-right: 1px solid #eee;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
 }
 
-.app > .screen {
-    display:none;
+.screen {
+    display: none;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
-.app > .screen.active{
+.screen.active {
     display: block;
-    width: 100%;
-    height: 100%;
 }
 
-.screen .form {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    max-width: 400px;
-}
-.screen .form-input {
-    width: 100%;
-    margin: 20px 0px;
-}
-
-.screen h2 {
-    margin-bottom: 20px;
-    font-size: 30px;
-    color: #111;
-    border-bottom: 4px solid #555;
-    padding: 5px 0px;
-    display: inline-block;
-}
-
-.screen .form-input label {
-    display: block;
-    margin-bottom: 5px;
-}
-
-.screen .form-input input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #555;
-    font-size: 10px;
-}
-
-.screen .form-input button {
-    padding: 10px 20px;
-    background: #111;
-    color: #eee;
-    font-size: 16px;
-    cursor: pointer;
-    outline: none;
-    border: none;
-}
-
-.chat-screen .header {
-    background: #111;
-    height: 50px;
+.header {
+    padding: 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0px 20px;
+    border-bottom: 1px solid #e5e5e5;
 }
 
-.chat-screen .header .logo {
-    font-size: 18px;
-    color: #eee;
+.header .logo {
+    font-size: 24px;
     font-weight: 600;
-}
-
-.chat-screen .header button {
-    padding: 5px 10px;
-    border: 1px solid #eee;
-    background: transparent;
-    color: #eee;
-    font-size: 15px;
-    cursor: pointer;
-    outline: none;
-}
-
-.chat-screen .messages {
-    width: 100%;
-    height: calc(100% - 100px);
-    background: #f5f5f5;
-    overflow: auto;
-}
-
-.chat-screen .messages .message {
     display: flex;
-    padding: 10px;
+    align-items: center;
+    gap: 10px;
 }
 
-.chat-screen .messages .message > div {
-    max-width: 80%;
-    background: #fff;
-    box-shadow: 0px 0px 20px 5px rgba(0,0,0,0.05);
+.room-badge {
+    font-size: 20px;
+    margin-left: 10px;
 }
 
-.chat-screen .messages .message.my-message {
-    justify-content: flex-end;
+button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #f0f0f0;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
 }
 
-.chat-screen .messages .message.other-message {
-    justify-content: flex-start;
+button:hover {
+    background: #e0e0e0;
 }
 
-.chat-screen .messages .message .name {
-    font-size: 13px;
-    color: #555;
+/* Room Selection Screen */
+.room-select {
+    padding: 20px;
+}
+
+.room-select h2 {
+    margin-bottom: 20px;
+    font-size: 20px;
+    color: #333;
+}
+
+.room-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.room-card {
+    padding: 20px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+}
+
+.room-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.room-card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #000;
+}
+
+.room-card p {
+    color: #000;
+    font-size: 14px;
+}
+
+.suggested-room {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.suggested-room p {
+    margin-bottom: 15px;
+    color: #666;
+}
+
+/* Chat Screen */
+.messages {
+    height: 400px;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.message {
+    margin-bottom: 20px;
+}
+
+.message .name {
+    font-weight: 600;
     margin-bottom: 5px;
 }
 
-.chat-screen .messages .message .text {
-word-wrap: break-word;
+.message .text {
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 70%;
+    word-wrap: break-word;
 }
 
-.chat-screen .messages .update {
+.my-message {
+    text-align: right;
+}
+
+.my-message .text {
+    background: #0095f6;
+    color: white;
+    margin-left: auto;
+}
+
+.other-message .text {
+    background: #f0f0f0;
+}
+
+.update {
     text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin: 20px 0;
+}
+
+.typebox {
+    padding: 20px;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    gap: 10px;
+}
+
+.typebox input {
+    flex: 1;
     padding: 10px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.typebox button {
+    background: #0095f6;
+    color: white;
+    padding: 10px 20px;
+}
+
+.typebox button:hover {
+    background: #0081d6;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .app {
+        padding: 10px;
+    }
+
+    .room-options {
+        grid-template-columns: 1fr;
+    }
+
+    .message .text {
+        max-width: 85%;
+    }
+}
+
+/* Main Content Adjustments */
+.main-content {
+    margin-left: 245px;
+    padding: 20px;
+    min-height: 100vh;
+    background: #fafafa;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 73px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        margin-left: 0;
+        padding: 10px;
+    }
+}
+
+.nearby-rooms {
+    margin-top: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+}
+
+.nearby-rooms h3 {
+    color: #000;
+    margin-bottom: 15px;
+    font-size: 1.2em;
+}
+
+.room-card.nearby {
+    background: white;
+    margin-bottom: 10px;
+    transition: transform 0.2s;
+    border: 1px solid #e5e5e5;
+}
+
+.room-card.nearby:hover {
+    transform: translateY(-2px);
+    background: #f8f9fa;
+}
+
+.room-card small {
+    display: block;
+    margin-top: 8px;
+    color: #666;
+    font-size: 0.85em;
+}
+
+.no-rooms {
+    text-align: center;
+    color: #666;
+    padding: 15px;
     font-style: italic;
 }
 
-.chat-screen .typebox {
+.message .name small {
+    font-size: 0.8em;
+    opacity: 0.8;
+    margin-left: 8px;
+}
+
+/* System Messages Styles */
+.update-message {
     width: 100%;
-    height: 50px;
-    display: flex;
+    text-align: center;
+    margin: 10px 0;
+    padding: 5px;
 }
 
-.chat-screen .typebox input {
-    flex: 1;
-    height: 50px;
-    font-size: 18px;
+.system-message {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.05);
+    font-size: 14px;
 }
 
-.chat-screen .typebox button {
-    width: 80px;
-    height: 100%;
-    background: #111;
-    color: #eee;
+.system-message.join {
+    background: rgba(76, 175, 80, 0.1);
+    color: #2e7d32;
+}
+
+.system-message.leave {
+    background: rgba(244, 67, 54, 0.1);
+    color: #c62828;
+}
+
+.system-message .icon {
+    margin-right: 8px;
     font-size: 16px;
-    outline: none;
-    border: none;
-    cursor: pointer;
+}
 
+.system-message .text {
+    font-weight: 500;
 }
 

@@ -5,38 +5,442 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE-edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChatRoom</title>
+    <title>ChatRoom | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
     <link rel="stylesheet" href="/chat.css">
 </head>
 <body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item active">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                <a href="/profile" class="nav-item">
+                    <img src="/images/Myprofile.png" alt="Profile">
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
     <div class="app">
-        <div class="screen join-screen active">
-            <div class="form">
-                <h2>Join Chatroom</h2>
-                <div class="form-input">
-                    <label>Username</label>
-                    <input type="text" id="username">
+                <div class="screen room-select-screen active">
+                    <div class="header">
+                        <div class="logo">UniWay Chat</div>
+                        <button id="exit-room-select">Exit</button>
+                    </div>
+                    <div class="room-select">
+                        <h2>Select Chat Room</h2>
+                        <div class="room-options">
+                            <div class="room-card" data-room="global">
+                                <h3>🌍 Global</h3>
+                                <p>Chat with students worldwide</p>
+                            </div>
+                            <div class="room-card" data-room="english">
+                                <h3>🇬🇧 English</h3>
+                                <p>Chat in English</p>
+                            </div>
+                            <div class="room-card" data-room="scottish">
+                                <h3>🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scottish</h3>
+                                <p>Chat with Scottish students</p>
+                            </div>
+                            <div class="room-card" data-room="french">
+                                <h3>🇫🇷 French</h3>
+                                <p>Chat in French</p>
+                            </div>
+                        </div>
+                        <div class="nearby-rooms">
+                            <h3>Nearby Chat Rooms</h3>
+                            <div id="nearby-rooms-container">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="suggested-room">
+                            <p>Based on your location, we suggest:</p>
+                            <div id="suggested-room-card" class="room-card">
+                                <!-- Will be populated by JavaScript -->
                 </div>
-                <div class="form-input">
-                    <button id="join-user">Join</button>
                 </div>
             </div>
         </div>
         <div class="screen chat-screen">
             <div class="header">
-                <div class="logo">Chatroom</div>
+                        <div class="logo">
+                            <span id="room-name">Chatroom</span>
+                            <span class="room-badge" id="room-badge"></span>
+                        </div>
                 <button id="exit-chat">Exit</button>
             </div>
             <div class="messages">
+                        <!-- Messages will be displayed here -->
             </div>
             <div class="typebox">
-                <input type="text" id="message-input">
+                        <input type="text" id="message-input" placeholder="Type your message...">
                 <button id="send-message">Send</button>
             </div>
         </div>
     </div>
+        </main>
+    </div>
 
-    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
-    <script src="/code.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const username = "{{user.username}}";
+        let currentRoom = null;
+
+        // Room selection elements
+        const roomSelectScreen = document.querySelector('.room-select-screen');
+        const chatScreen = document.querySelector('.chat-screen');
+        const roomCards = document.querySelectorAll('.room-card');
+        const suggestedRoomCard = document.getElementById('suggested-room-card');
+        const roomName = document.getElementById('room-name');
+        const roomBadge = document.getElementById('room-badge');
+
+        // Chat elements
+        const messagesDiv = document.querySelector(".messages");
+        const messageInput = document.getElementById("message-input");
+        const sendButton = document.getElementById("send-message");
+        const exitButton = document.getElementById("exit-chat");
+        const exitRoomSelectButton = document.getElementById("exit-room-select");
+
+        // Room selection handlers
+        roomCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const room = card.dataset.room;
+                joinRoom(room);
+            });
+        });
+
+        function joinRoom(room) {
+            currentRoom = room;
+            
+            // Get user's location before joining
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const { latitude, longitude } = position.coords;
+                    
+                    // Join room with location data
+                    socket.emit('join-room', { 
+                        room, 
+                        username,
+                        location: { latitude, longitude }
+                    });
+                    
+                    // Store location for future use
+                    window.userLocation = { latitude, longitude };
+                    
+                }, error => {
+                    console.error("Error getting location:", error);
+                    // Join room without location if geolocation fails
+                    socket.emit('join-room', { room, username });
+                });
+            } else {
+                // Join room without location if geolocation not supported
+                socket.emit('join-room', { room, username });
+            }
+            
+            // Update UI
+            roomSelectScreen.classList.remove('active');
+            chatScreen.classList.add('active');
+            
+            // Update room name and badge
+            roomName.textContent = getRoomDisplayName(room);
+            roomBadge.textContent = getRoomEmoji(room);
+            roomBadge.className = 'room-badge ' + room;
+        }
+
+        function getRoomDisplayName(room) {
+            const names = {
+                'global': 'Global Chat',
+                'english': 'English Chat',
+                'scottish': 'Scottish Chat',
+                'french': 'French Chat'
+            };
+            return names[room] || 'Chatroom';
+        }
+
+        function getRoomEmoji(room) {
+            const emojis = {
+                'global': '🌍',
+                'english': '🇬🇧',
+                'scottish': '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+                'french': '🇫🇷'
+            };
+            return emojis[room] || '';
+        }
+
+        // Enhanced geolocation to suggest rooms and find nearby users
+        async function suggestRoom() {
+            if ("geolocation" in navigator) {
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject);
+                    });
+                    
+                    const { latitude, longitude } = position.coords;
+                    
+                    // Get location details using OpenStreetMap Nominatim
+                    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                    const data = await response.json();
+                    
+                    // Store user's location for distance calculations
+                    window.userLocation = { latitude, longitude };
+                    
+                    // Get country code and region
+                    const country = data.address.country_code;
+                    const region = data.address.region || data.address.state;
+                    
+                    // Suggest room based on location
+                    let suggestedRoom = 'global';
+                    let roomTitle = '';
+                    let roomDesc = '';
+                    
+                    switch(country) {
+                        case 'gb':
+                            if (region && region.toLowerCase().includes('scotland')) {
+                                suggestedRoom = 'scottish';
+                                roomTitle = '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scottish';
+                                roomDesc = 'Chat with Scottish students';
+                            } else {
+                                suggestedRoom = 'english';
+                                roomTitle = '🇬🇧 English';
+                                roomDesc = 'Chat in English';
+                            }
+                            break;
+                        case 'fr':
+                            suggestedRoom = 'french';
+                            roomTitle = '🇫🇷 French';
+                            roomDesc = 'Chat in French';
+                            break;
+                        default:
+                            suggestedRoom = 'global';
+                            roomTitle = '🌍 Global';
+                            roomDesc = 'Chat with students worldwide';
+                    }
+                    
+                    // Update suggested room card
+                    suggestedRoomCard.dataset.room = suggestedRoom;
+                    suggestedRoomCard.innerHTML = `
+                        <h3>${roomTitle}</h3>
+                        <p>${roomDesc}</p>
+                        <small>📍 Based on your location in ${data.address.city || data.address.town || region}</small>
+                    `;
+                    
+                    // Add click handler for suggested room
+                    suggestedRoomCard.addEventListener('click', () => {
+                        joinRoom(suggestedRoom);
+                    });
+                    
+                    // Find and display nearby chat rooms
+                    findNearbyRooms(latitude, longitude);
+                    
+                } catch (error) {
+                    console.error("Error getting location:", error);
+                    // Default to global if geolocation fails
+                    suggestedRoomCard.dataset.room = 'global';
+                    suggestedRoomCard.innerHTML = `
+                        <h3>🌍 Global</h3>
+                        <p>Chat with students worldwide</p>
+                        <small>Unable to get your location</small>
+                    `;
+                }
+            }
+        }
+
+        // Function to find nearby chat rooms
+        async function findNearbyRooms(latitude, longitude) {
+            try {
+                // Fetch nearby rooms from server
+                const response = await fetch(`/api/nearby-rooms?lat=${latitude}&lon=${longitude}`);
+                const nearbyRooms = await response.json();
+                
+                const container = document.getElementById('nearby-rooms-container');
+                container.innerHTML = '';
+                
+                if (nearbyRooms.length === 0) {
+                    container.innerHTML = '<p class="no-rooms">No active chat rooms nearby</p>';
+                    return;
+                }
+                
+                nearbyRooms.forEach(room => {
+                    const roomElement = document.createElement('div');
+                    roomElement.className = 'room-card nearby';
+                    roomElement.innerHTML = `
+                        <h3>${room.name}</h3>
+                        <p>${room.activeUsers} active users</p>
+                        <small>📍 ${room.distance.toFixed(1)} km away</small>
+                    `;
+                    roomElement.addEventListener('click', () => joinRoom(room.id));
+                    container.appendChild(roomElement);
+                });
+            } catch (error) {
+                console.error("Error finding nearby rooms:", error);
+            }
+        }
+
+        // Socket event handlers
+        socket.on("chat", function(message) {
+            const messageElement = document.createElement("div");
+            messageElement.classList.add("message");
+            messageElement.classList.add(message.username === username ? "my-message" : "other-message");
+            
+            let distanceText = '';
+            if (window.userLocation && message.location) {
+                const distance = calculateDistance(
+                    window.userLocation.latitude,
+                    window.userLocation.longitude,
+                    message.location.latitude,
+                    message.location.longitude
+                );
+                distanceText = `<small>📍 ${distance.toFixed(1)} km away</small>`;
+            }
+            
+            messageElement.innerHTML = `
+                <div>
+                    <div class="name">${message.username} ${distanceText}</div>
+                    <div class="text">${message.message}</div>
+                </div>
+            `;
+            messagesDiv.appendChild(messageElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+
+        // Add update event handler for join/leave messages
+        socket.on("update", function(message) {
+            const messageElement = document.createElement("div");
+            messageElement.classList.add("update-message");
+            
+            // Check if it's a join or leave message
+            const isJoin = message.includes("joined");
+            messageElement.innerHTML = `
+                <div class="system-message ${isJoin ? 'join' : 'leave'}">
+                    <span class="icon">${isJoin ? '👋' : '👋'}</span>
+                    <span class="text">${message}</span>
+                </div>
+            `;
+            messagesDiv.appendChild(messageElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+
+        // Helper function to calculate distance between two points
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // Enhanced message sending with location
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message && currentRoom) {
+                const messageData = { 
+                    username: username, 
+                    message: message,
+                    room: currentRoom
+                };
+                
+                // Add location if available
+                if (window.userLocation) {
+                    messageData.location = window.userLocation;
+                }
+                
+                socket.emit("chat", messageData);
+                messageInput.value = "";
+            }
+        }
+
+        // Event listeners
+        sendButton.addEventListener("click", sendMessage);
+        messageInput.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        // Exit button handlers
+        exitButton.addEventListener("click", function() {
+            if (currentRoom) {
+                socket.emit("exituser", { username, room: currentRoom });
+            }
+            socket.disconnect();
+            window.location.href = "/explore";
+        });
+
+        exitRoomSelectButton.addEventListener("click", function() {
+            window.location.href = "/explore";
+        });
+
+        // Handle window close
+        window.addEventListener("beforeunload", function() {
+            if (currentRoom) {
+                socket.emit("exituser", { username, room: currentRoom });
+            }
+            socket.disconnect();
+        });
+
+        // Listen for room updates
+        socket.on('rooms-update', function(rooms) {
+            updateNearbyRooms(rooms);
+        });
+
+        // Function to update nearby rooms display
+        function updateNearbyRooms(rooms) {
+            const container = document.getElementById('nearby-rooms-container');
+            if (!container) return;
+
+            // Only show rooms with users
+            const activeRooms = rooms.filter(room => room.activeUsers > 0);
+            
+            if (activeRooms.length === 0) {
+                container.innerHTML = '<p class="no-rooms">No active chat rooms nearby</p>';
+                return;
+            }
+
+            container.innerHTML = activeRooms.map(room => `
+                <div class="room-card nearby" onclick="joinRoom('${room.id}')">
+                    <h3>${room.name}</h3>
+                    <p>${room.activeUsers} active user${room.activeUsers !== 1 ? 's' : ''}</p>
+                    ${room.distance ? `<small>📍 ${room.distance.toFixed(1)} km away</small>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        suggestRoom();
+    </script>
 </body>
 </html>

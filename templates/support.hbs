@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE-edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>International Student Support | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <style>
+        .support-section {
+            max-width: 800px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-banner h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-banner p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .support-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .support-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .support-card h2 {
+            color: #333;
+            font-family: 'Sofia Sans', sans-serif;
+            font-weight: 600;
+            font-size: 24px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .support-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .resource-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+
+        .resource-item:hover {
+            background: #e9ecef;
+            transform: scale(1.02);
+        }
+
+        .resource-item img {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+        }
+
+        .resource-item a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            flex-grow: 1;
+        }
+
+        .quick-tips {
+            background: #fdf2f8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #ec4899;
+        }
+
+        .quick-tips h3 {
+            color: #be185d;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .quick-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .quick-tips li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .quick-tips li:before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+        }
+
+        .fun-fact {
+            background: #e5f6ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-style: italic;
+            color: #0066cc;
+            border: 1px dashed #0066cc;
+        }
+
+        .emergency-box {
+            background: #ffe5e5;
+            border-left: 4px solid #ff4444;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .emergency-box h3 {
+            color: #cc0000;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #0095f6;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .contact-button:hover {
+            background: #0081d6;
+            transform: translateY(-2px);
+        }
+
+        .progress-tracker {
+            background: #f0fdf4;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #86efac;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-checkbox {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .cultural-exchange {
+            background: #faf5ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #d8b4fe;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s;
+        }
+
+        .event-card:hover {
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                {{#if user}}
+                    <a href="/profile" class="nav-item">
+                        <img src="/images/Myprofile.png" alt="Profile">
+                        <span>My Profile</span>
+                    </a>
+                {{/if}}
+            </nav>
+
+            <div class="sidebar-footer">
+                {{#if user}}
+                    <a href="/logout" class="nav-item">
+                        <img src="/images/logout.png" alt="Logout">
+                        <span>Logout</span>
+                    </a>
+                {{else}}
+                    <a href="/login" class="nav-item">
+                        <img src="/images/login.png" alt="Login">
+                        <span>Login</span>
+                    </a>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="support-section">
+                <div class="welcome-banner">
+                    <h1>👋 Welcome to Your Scottish Student Hub!</h1>
+                    <p>Your one-stop destination for support, resources, and connecting with fellow international students in Glasgow and across Scotland</p>
+                </div>
+
+                <div class="support-card">
+                    <h2>🏠 Housing & Accommodation in Glasgow</h2>
+                    <p>Find the perfect place to stay in Glasgow with our comprehensive guides and resources!</p>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <img src="/images/house.png" alt="Housing">
+                            <a href="https://www.gcu.ac.uk/student/studentlife/accommodation/" target="_blank">GCU Accommodation Services</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/map.png" alt="Areas">
+                            <a href="https://www.strath.ac.uk/studywithus/accommodation/" target="_blank">Strathclyde Housing Options</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/contract.png" alt="Legal">
+                            <a href="https://www.gla.ac.uk/myglasgow/accommodation/" target="_blank">UofG Accommodation Office</a>
+                        </li>
+                    </ul>
+                    <div class="quick-tips">
+                        <h3>Glasgow Housing Tips</h3>
+                        <ul>
+                            <li>Popular student areas: West End, City Centre, Dennistoun</li>
+                            <li>Register with SafeDeposits Scotland for deposit protection</li>
+                            <li>Consider Glasgow Subway/SPT accessibility when choosing location</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="support-card">
+                    <h2>🤝 Glasgow Student Community</h2>
+                    <p>Join Glasgow's vibrant international student community!</p>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <img src="/images/community.png" alt="Community">
+                            <a href="https://www.glasgowstudent.net/clubs/" target="_blank">Glasgow University Student Groups</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/events.png" alt="Events">
+                            <a href="https://www.strathunion.com/societies/" target="_blank">Strathclyde Societies</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/buddy.png" alt="Buddy">
+                            <a href="https://www.gcu.ac.uk/student/studentlife/studentsupport/" target="_blank">GCU Student Mentoring</a>
+                        </li>
+                    </ul>
+                    <div class="cultural-exchange">
+                        <h3>🌍 Glasgow Cultural Events</h3>
+                        <div class="event-card">
+                            <h4>Celtic Connections Festival</h4>
+                            <p>Experience Scotland's largest winter music festival!</p>
+                        </div>
+                        <div class="event-card">
+                            <h4>Glasgow Mela</h4>
+                            <p>Scotland's biggest multicultural festival in Kelvingrove Park</p>
+                        </div>
+                        <div class="event-card">
+                            <h4>West End Festival</h4>
+                            <p>Glasgow's largest cultural event in the heart of the university district</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="support-card">
+                    <h2>🧠 Mental Health & Wellbeing</h2>
+                    <p>Access mental health support services across Glasgow's universities.</p>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <img src="/images/counseling.png" alt="Counseling">
+                            <a href="https://www.gla.ac.uk/myglasgow/counselling/" target="_blank">Glasgow Uni Counselling</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/meditation.png" alt="Meditation">
+                            <a href="https://www.strath.ac.uk/studywithus/strathlife/counsellingservice/" target="_blank">Strathclyde Wellbeing Services</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/peer.png" alt="Peer Support">
+                            <a href="https://www.gcu.ac.uk/student/studentlife/studentsupport/wellbeing/" target="_blank">GCU Wellbeing Support</a>
+                        </li>
+                    </ul>
+                    <div class="fun-fact">
+                        Did you know? Glasgow has over 90 parks and gardens! Try visiting Kelvingrove Park, Glasgow Green, or the Botanic Gardens for a peaceful study break 🌳
+                    </div>
+                </div>
+
+                <div class="support-card">
+                    <h2>📚 Academic Support</h2>
+                    <p>Access academic support services from Glasgow's top universities!</p>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <img src="/images/academic.png" alt="Academic">
+                            <a href="https://www.gla.ac.uk/myglasgow/leads/" target="_blank">UofG LEADS Academic Support</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/writing.png" alt="Writing">
+                            <a href="https://www.strath.ac.uk/studywithus/strathlife/academicsupport/" target="_blank">Strathclyde Study Skills</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/study.png" alt="Study">
+                            <a href="https://www.gcu.ac.uk/student/studentlife/learningdevelopmentcentre/" target="_blank">GCU Learning Development</a>
+                        </li>
+                    </ul>
+                    <div class="progress-tracker">
+                        <h3>📝 Your Scottish Student Checklist</h3>
+                        <div class="progress-item">
+                            <input type="checkbox" class="progress-checkbox" id="biometrics">
+                            <label for="biometrics">Complete BRP collection at Glasgow Post Office</label>
+                        </div>
+                        <div class="progress-item">
+                            <input type="checkbox" class="progress-checkbox" id="bank">
+                            <label for="bank">Open UK bank account (Bank of Scotland, RBS, etc.)</label>
+                        </div>
+                        <div class="progress-item">
+                            <input type="checkbox" class="progress-checkbox" id="gp">
+                            <label for="gp">Register with a local GP in Glasgow</label>
+                        </div>
+                        <div class="progress-item">
+                            <input type="checkbox" class="progress-checkbox" id="transport">
+                            <label for="transport">Get your Student SPT Travel Card</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="emergency-box">
+                    <h3>📞 Emergency Support in Glasgow</h3>
+                    <p>If you need immediate assistance:</p>
+                    <p>Emergency Services: <strong>999</strong></p>
+                    <p>NHS 24: <strong>111</strong></p>
+                    <p>Glasgow Uni Security: <strong>+44 (0)141 330 4282</strong></p>
+                    <p>Strathclyde Security: <strong>+44 (0)141 548 3333</strong></p>
+                    <p>GCU Security: <strong>+44 (0)141 331 3121</strong></p>
+                    <p>Police Scotland Non-Emergency: <strong>101</strong></p>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="/contact-support" class="contact-button">Need More Help? Contact Our Support Team</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Save checklist progress to localStorage
+        document.querySelectorAll('.progress-checkbox').forEach(checkbox => {
+            // Load saved state
+            const savedState = localStorage.getItem(checkbox.id);
+            if (savedState === 'true') {
+                checkbox.checked = true;
+            }
+
+            // Save state on change
+            checkbox.addEventListener('change', (e) => {
+                localStorage.setItem(checkbox.id, e.target.checked);
+            });
+        });
+    </script>
+</body>
+</html> 

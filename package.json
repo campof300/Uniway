@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "start": "node --no-deprecation src/index.js",
+    "dev": "nodemon --no-deprecation src/index.js"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "express-session": "^1.18.1",

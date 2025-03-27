@@ -23,6 +23,25 @@ const PostSchema = new mongoose.Schema({
     date: { type: Date, default: Date.now }
 });
 
+// Define Roommate Profile Schema
+const RoommateProfileSchema = new mongoose.Schema({
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "LogInCollection1", required: true },
+    username: { type: String, required: true },
+    name: String,
+    university: String,
+    studyLevel: String,
+    city: String,
+    preferredAreas: [String],
+    budget: Number,
+    moveInDate: Date,
+    cleanliness: String,
+    schedule: String,
+    smoking: String,
+    religion: String,
+    profilePic: String,
+    createdAt: { type: Date, default: Date.now }
+});
+
 // Define User Schema
 const LogInSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
@@ -32,10 +51,24 @@ const LogInSchema = new mongoose.Schema({
     password: { type: String, required: true },
     bio: { type: String, default: "" },
     profilePic: { type: String, default: "/images/default-avatar.png" },
-    posts: [PostSchema]
+    location: {
+        city: { type: String, default: "" },
+        country: { type: String, default: "" },
+        coordinates: {
+            latitude: { type: Number },
+            longitude: { type: Number }
+        }
+    },
+    posts: [PostSchema],
+    friends: [{ type: mongoose.Schema.Types.ObjectId, ref: "LogInCollection1" }],
+    friendRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: "LogInCollection1" }]
 });
 
-// Connect to the correct collection
-const collection = mongoose.model("LogInCollection1", LogInSchema);
+// Connect to the collections
+const UserCollection = mongoose.model("LogInCollection1", LogInSchema);
+const RoommateCollection = mongoose.model("RoommateProfiles", RoommateProfileSchema);
 
-module.exports = collection;
+module.exports = {
+    UserCollection,
+    RoommateCollection
+};

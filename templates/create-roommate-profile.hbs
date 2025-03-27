@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Roommate Profile | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/roommate-profile.css">
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/chat" class="nav-item">
+                    <img src="/images/Chat.png" alt="Chat">
+                    <span>Chat</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                <a href="/profile" class="nav-item">
+                    <img src="/images/Myprofile.png" alt="Profile">
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="profile-creation-container">
+                <h1>Create Your Roommate Profile</h1>
+                <p class="subtitle">Help others get to know you better as a potential roommate</p>
+
+                <form id="roommateProfileForm" class="profile-form">
+                    <!-- Basic Information -->
+                    <section class="form-section">
+                        <h2>Basic Information</h2>
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" min="16" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nationality">Nationality</label>
+                            <input type="text" id="nationality" name="nationality" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="university">University</label>
+                            <select id="university" name="university" required>
+                                <option value="">Select university</option>
+                                <option value="glasgow">University of Glasgow</option>
+                                <option value="strathclyde">University of Strathclyde</option>
+                                <option value="caledonian">Glasgow Caledonian University</option>
+                                <option value="edinburgh">University of Edinburgh</option>
+                                <option value="heriot-watt">Heriot-Watt University</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="study-level">Study Level</label>
+                            <select id="study-level" name="study-level" required>
+                                <option value="">Select study level</option>
+                                <option value="undergraduate">Undergraduate</option>
+                                <option value="postgraduate">Postgraduate</option>
+                                <option value="phd">PhD</option>
+                                <option value="exchange">Exchange Student</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="non-binary">Non-binary</option>
+                                <option value="other">Other</option>
+                                <option value="prefer-not-to-say">Prefer not to say</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- Cultural Preferences -->
+                    <section class="form-section">
+                        <h2>Cultural Preferences</h2>
+                        <div class="form-group">
+                            <label for="religion">Religion</label>
+                            <select id="religion" name="religion" required>
+                                <option value="">Select your religion</option>
+                                <option value="islam">Islam</option>
+                                <option value="christianity">Christianity</option>
+                                <option value="hinduism">Hinduism</option>
+                                <option value="sikhism">Sikhism</option>
+                                <option value="buddhism">Buddhism</option>
+                                <option value="judaism">Judaism</option>
+                                <option value="other">Other Religion</option>
+                                <option value="non-religious">Non-Religious</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="religious-preference">Roommate Religious Preference</label>
+                            <select id="religious-preference" name="religious-preference" required>
+                                <option value="">Select preference</option>
+                                <option value="same-religion">Same religion preferred</option>
+                                <option value="any-religion">Open to any religion</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dietary">Dietary Requirements</label>
+                            <select id="dietary" name="dietary" multiple>
+                                <option value="none">No specific requirements</option>
+                                <option value="halal">Halal</option>
+                                <option value="kosher">Kosher</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="vegan">Vegan</option>
+                                <option value="other">Other (specify in bio)</option>
+                            </select>
+                            <small>Hold Ctrl/Cmd to select multiple options</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="languages">Languages Spoken</label>
+                            <input type="text" id="languages" name="languages" placeholder="e.g., English, Mandarin, Arabic" required>
+                            <small>List your languages in order of fluency</small>
+                        </div>
+                    </section>
+
+                    <!-- Living Preferences -->
+                    <section class="form-section">
+                        <h2>Living Preferences</h2>
+                        <div class="form-group">
+                            <label for="cleanliness">Cleanliness Level</label>
+                            <select id="cleanliness" name="cleanliness" required>
+                                <option value="">Select cleanliness level</option>
+                                <option value="very-neat">Very neat and organized</option>
+                                <option value="neat">Generally neat</option>
+                                <option value="moderate">Moderately tidy</option>
+                                <option value="relaxed">Relaxed about cleanliness</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="schedule">Daily Schedule</label>
+                            <select id="schedule" name="schedule" required>
+                                <option value="">Select schedule type</option>
+                                <option value="early-bird">Early bird</option>
+                                <option value="night-owl">Night owl</option>
+                                <option value="flexible">Flexible</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="smoking">Smoking Preferences</label>
+                            <select id="smoking" name="smoking" required>
+                                <option value="">Select smoking preference</option>
+                                <option value="non-smoker">Non-smoker only</option>
+                                <option value="outdoor">Outdoor smoking okay</option>
+                                <option value="smoker">Smoker-friendly</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pets">Pet Preferences</label>
+                            <select id="pets" name="pets" required>
+                                <option value="">Select pet preference</option>
+                                <option value="no-pets">No pets</option>
+                                <option value="pet-friendly">Pet-friendly</option>
+                                <option value="has-pets">I have pets</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- Location -->
+                    <section class="form-section">
+                        <h2>Location Preferences</h2>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <select id="city" name="city" required onchange="updateAreas()">
+                                <option value="">Select city</option>
+                                <option value="Glasgow">Glasgow</option>
+                                <option value="Edinburgh">Edinburgh</option>
+                                <option value="Aberdeen">Aberdeen</option>
+                                <option value="Dundee">Dundee</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="preferred-areas">Preferred Areas</label>
+                            <select id="preferred-areas" name="preferred-areas" multiple required>
+                                <!-- Will be populated based on selected city -->
+                            </select>
+                            <small>Hold Ctrl/Cmd to select multiple areas</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget">Monthly Budget (£)</label>
+                            <input type="number" id="budget" name="budget" min="0" step="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="move-in-date">Preferred Move-in Date</label>
+                            <input type="date" id="move-in-date" name="move-in-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="duration">Length of Stay</label>
+                            <select id="duration" name="duration" required>
+                                <option value="">Select duration</option>
+                                <option value="semester">One Semester</option>
+                                <option value="academic-year">Academic Year</option>
+                                <option value="full-year">Full Year</option>
+                                <option value="longer">Longer than a year</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- About Me -->
+                    <section class="form-section">
+                        <h2>About Me</h2>
+                        <div class="form-group">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" name="bio" rows="4" placeholder="Tell potential roommates about yourself..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="interests">Interests & Hobbies</label>
+                            <textarea id="interests" name="interests" rows="3" placeholder="What do you enjoy doing in your free time?" required></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Contact Preferences -->
+                    <section class="form-section">
+                        <h2>Contact Preferences</h2>
+                        <div class="form-group">
+                            <label for="contact-method">Preferred Contact Method</label>
+                            <select id="contact-method" name="contact-method" required>
+                                <option value="">Select contact method</option>
+                                <option value="app-chat">App Chat</option>
+                                <option value="email">Email</option>
+                                <option value="phone">Phone</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-info">Contact Information</label>
+                            <input type="text" id="contact-info" name="contact-info" placeholder="Based on your preferred contact method" required>
+                        </div>
+                    </section>
+
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn">Create Profile</button>
+                        <button type="button" class="cancel-btn" onclick="window.location.href='/explore'">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // University locations with coordinates
+        const universities = {
+            'glasgow': {
+                name: 'University of Glasgow',
+                lat: 55.8721,
+                lng: -4.2882,
+                city: 'Glasgow'
+            },
+            'strathclyde': {
+                name: 'University of Strathclyde',
+                lat: 55.8621,
+                lng: -4.2424,
+                city: 'Glasgow'
+            },
+            'caledonian': {
+                name: 'Glasgow Caledonian University',
+                lat: 55.8668,
+                lng: -4.2500,
+                city: 'Glasgow'
+            },
+            'edinburgh': {
+                name: 'University of Edinburgh',
+                lat: 55.9445,
+                lng: -3.1892,
+                city: 'Edinburgh'
+            },
+            'heriot-watt': {
+                name: 'Heriot-Watt University',
+                lat: 55.9113,
+                lng: -3.3217,
+                city: 'Edinburgh'
+            }
+        };
+
+        // City areas mapping
+        const cityAreas = {
+            'Glasgow': [
+                'West End (University Area)',
+                'City Centre',
+                'Southside',
+                'East End',
+                'North Glasgow',
+                'Finnieston',
+                'Partick',
+                'Hillhead',
+                'Woodlands'
+            ],
+            'Edinburgh': [
+                'Old Town',
+                'New Town',
+                'Newington',
+                'Marchmont',
+                'Bruntsfield',
+                'Morningside',
+                'Leith',
+                'Fountainbridge'
+            ],
+            'Aberdeen': [
+                'City Centre',
+                'Old Aberdeen (University Area)',
+                'Rosemount',
+                'Ferryhill',
+                'Torry',
+                'Bridge of Don'
+            ],
+            'Dundee': [
+                'City Centre',
+                'West End',
+                'Stobswell',
+                'Broughty Ferry',
+                'Perth Road (University Area)',
+                'Nethergate'
+            ]
+        };
+
+        // Calculate distance between two points using Haversine formula
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // Find nearest university based on coordinates
+        function findNearestUniversity(latitude, longitude) {
+            let nearestUniversity = null;
+            let shortestDistance = Infinity;
+
+            for (const [id, uni] of Object.entries(universities)) {
+                const distance = calculateDistance(latitude, longitude, uni.lat, uni.lng);
+                if (distance < shortestDistance) {
+                    shortestDistance = distance;
+                    nearestUniversity = { id, ...uni, distance };
+                }
+            }
+
+            return nearestUniversity;
+        }
+
+        // Update form with location information
+        function updateLocationInfo(latitude, longitude) {
+            const nearestUni = findNearestUniversity(latitude, longitude);
+            
+            if (nearestUni) {
+                // Update university select
+                const universitySelect = document.getElementById('university');
+                universitySelect.value = nearestUni.id;
+                
+                // Update city select
+                const citySelect = document.getElementById('city');
+                citySelect.value = nearestUni.city;
+                
+                // Update areas
+                updateAreas();
+
+                // Show location info
+                const locationInfo = document.createElement('div');
+                locationInfo.className = 'location-info';
+                locationInfo.innerHTML = `
+                    <p>📍 Nearest university: ${nearestUni.name} (${Math.round(nearestUni.distance)} km away)</p>
+                    <p>🏙️ City: ${nearestUni.city}</p>
+                `;
+                
+                const locationSection = document.querySelector('.form-section:nth-child(3)');
+                const existingInfo = locationSection.querySelector('.location-info');
+                if (existingInfo) {
+                    existingInfo.remove();
+                }
+                locationSection.insertBefore(locationInfo, locationSection.firstChild);
+            }
+        }
+
+        // Get user's location when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        updateLocationInfo(position.coords.latitude, position.coords.longitude);
+                    },
+                    function(error) {
+                        console.error('Geolocation error:', error);
+                        // Show error message to user
+                        const locationSection = document.querySelector('.form-section:nth-child(3)');
+                        const locationInfo = document.createElement('div');
+                        locationInfo.className = 'location-info error';
+                        locationInfo.innerHTML = `
+                            <p>⚠️ Couldn't get your location. Please select your university and city manually.</p>
+                        `;
+                        locationSection.insertBefore(locationInfo, locationSection.firstChild);
+                    }
+                );
+            }
+        });
+
+        // Function to update areas based on selected city
+        function updateAreas() {
+            const citySelect = document.getElementById('city');
+            const areasSelect = document.getElementById('preferred-areas');
+            const selectedCity = citySelect.value;
+            
+            // Clear existing options
+            areasSelect.innerHTML = '';
+            
+            if (selectedCity && cityAreas[selectedCity]) {
+                cityAreas[selectedCity].forEach(area => {
+                    const option = document.createElement('option');
+                    option.value = area.toLowerCase().replace(/\s+/g, '-');
+                    option.textContent = area;
+                    areasSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Update areas when university changes
+        document.getElementById('university').addEventListener('change', function() {
+            const university = this.value;
+            if (universities[university]) {
+                const citySelect = document.getElementById('city');
+                citySelect.value = universities[university].city;
+                updateAreas();
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('roommateProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const profileData = Object.fromEntries(formData.entries());
+
+            // Log the data being sent
+            console.log('Submitting profile data:', profileData);
+
+            try {
+                // Show loading state
+                const submitBtn = e.target.querySelector('.submit-btn');
+                submitBtn.textContent = 'Creating Profile...';
+                submitBtn.disabled = true;
+
+                const response = await fetch('/create-roommate-profile', {  // Updated endpoint
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Profile created successfully:', result);
+                    alert('Profile created successfully! Redirecting to roommate finder...');
+                    window.location.href = '/roommate-finder';
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('Server response:', errorData);
+                    throw new Error(errorData.message || 'Failed to create profile');
+                }
+            } catch (error) {
+                console.error('Error creating profile:', error);
+                alert(`Error creating profile: ${error.message || 'Please try again'}`);
+            } finally {
+                // Reset button state
+                const submitBtn = e.target.querySelector('.submit-btn');
+                submitBtn.textContent = 'Create Profile';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+
+    <style>
+        .location-info {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #bae6fd;
+        }
+
+        .location-info p {
+            margin: 0.5rem 0;
+            color: #0369a1;
+        }
+
+        .location-info.error {
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+
+        .location-info.error p {
+            color: #be123c;
+        }
+    </style>
+</body>
+</html> 

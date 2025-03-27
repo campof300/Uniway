@@ -1,0 +1,355 @@
+/* Daily Life Container Styles */
+.daily-life-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.section-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.section-header h1 {
+    font-size: 2rem;
+    color: #262626;
+    margin: 0;
+    margin-bottom: 0.5rem;
+}
+
+.section-header p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Food Suggestions Styles */
+.food-suggestions {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.food-suggestions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #efefef;
+}
+
+.food-suggestions-header h2 {
+    font-size: 1.5rem;
+    color: #262626;
+    margin: 0;
+}
+
+.date-display {
+    color: #8e8e8e;
+    font-size: 1rem;
+}
+
+.food-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.food-category {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+
+.food-category h3 {
+    font-size: 1.2rem;
+    color: #262626;
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.food-item {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #efefef;
+}
+
+.food-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.food-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.food-name {
+    font-weight: 600;
+    color: #262626;
+    font-size: 1.1rem;
+}
+
+.food-price {
+    color: #00a896;
+    font-weight: 500;
+    font-size: 0.9rem;
+    background: #e6f7f5;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.food-description {
+    color: #666;
+    font-size: 0.95rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.refresh-suggestions {
+    width: 100%;
+    padding: 0.875rem;
+    background-color: #f0f2f5;
+    border: none;
+    border-radius: 8px;
+    color: #262626;
+    font-weight: 500;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.refresh-suggestions:hover {
+    background-color: #e4e6eb;
+    transform: translateY(-1px);
+}
+
+.refresh-suggestions:active {
+    transform: translateY(0);
+}
+
+/* Dietary Preferences Styles */
+.dietary-preferences {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+}
+
+.dietary-preferences h3 {
+    font-size: 1.2rem;
+    color: #262626;
+    margin: 0 0 1rem 0;
+}
+
+.dietary-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.dietary-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: white;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #efefef;
+}
+
+.dietary-option:hover {
+    background: #f0f2f5;
+}
+
+.dietary-option input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.dietary-option span {
+    font-size: 0.95rem;
+    color: #262626;
+}
+
+/* Dietary Tags */
+.dietary-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.dietary-tag {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.dietary-tag.vegetarian {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.dietary-tag.vegan {
+    background: #f1f8e9;
+    color: #558b2f;
+}
+
+.dietary-tag.gluten-free {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.dietary-tag.dairy-free {
+    background: #e1f5fe;
+    color: #0288d1;
+}
+
+/* Recipe Details */
+.food-details {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #efefef;
+}
+
+.recipe-info {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.recipe-info p {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #4a5568;
+    line-height: 1.5;
+}
+
+.recipe-info strong {
+    color: #2d3748;
+    font-weight: 600;
+}
+
+.prep-time {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #718096;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.ingredients-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.ingredient-tag {
+    background: #edf2f7;
+    color: #4a5568;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+}
+
+/* No Suggestions State */
+.no-suggestions {
+    text-align: center;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    color: #718096;
+    font-size: 0.95rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .daily-life-container {
+        padding: 1rem;
+    }
+
+    .section-header h1 {
+        font-size: 1.75rem;
+    }
+
+    .section-header p {
+        font-size: 1rem;
+    }
+
+    .food-suggestions {
+        padding: 1rem;
+    }
+
+    .food-suggestions-header h2 {
+        font-size: 1.25rem;
+    }
+
+    .food-categories {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .food-category {
+        padding: 1rem;
+    }
+
+    .dietary-options {
+        gap: 0.5rem;
+    }
+
+    .dietary-option {
+        padding: 0.375rem 0.75rem;
+    }
+
+    .recipe-info {
+        padding: 0.75rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.food-item {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Animation for dietary options */
+.dietary-option input[type="checkbox"]:checked + span {
+    color: #00a896;
+    font-weight: 500;
+}
+
+.dietary-option:active {
+    transform: scale(0.98);
+} 
