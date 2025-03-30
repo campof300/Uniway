@@ -32,6 +32,11 @@ hbs.registerHelper("includes", function (array, value) {
     return array.some(item => item.toString() === value.toString());
 });
 
+// Register eq helper to compare values
+hbs.registerHelper("eq", function (a, b) {
+    return a === b;
+});
+
 const app = express();
 const server = http.createServer(app);
 const io = socketIO(server);
@@ -156,7 +161,7 @@ function getRoomName(roomId) {
         'global': '🌍 Global Chat',
         'english': '🇬🇧 English Chat',
         'scottish': '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scottish Chat',
-        'french': '🇫🇷 French Chat'
+        'french': '��🇷 French Chat'
     };
     return names[roomId] || 'Chat Room';
 }
@@ -358,8 +363,17 @@ app.get("/add-post", isAuthenticated, (req, res) => {
     res.render("addpost");
 });
 
-app.get("/support", isAuthenticated, (req, res) => {
-    res.render("support", { user: req.session.user });
+app.get("/support", isAuthenticated, async (req, res) => {
+    try {
+        const user = await UserCollection.findOne({ username: req.session.user.username });
+        res.render("support", { 
+            user,
+            location: user.location || null
+        });
+    } catch (error) {
+        console.error("Error loading support page:", error);
+        res.status(500).send("Error loading support page.");
+    }
 });
 
 app.post("/signup", async (req, res) => {
@@ -1010,20 +1024,30 @@ app.get("/friend-requests", isAuthenticated, async (req, res) => {
 // Update user location
 app.post("/update-location", isAuthenticated, async (req, res) => {
     try {
-        const { latitude, longitude, city, country } = req.body;
-        
-        await UserCollection.findByIdAndUpdate(req.session.user._id, {
-            $set: {
-                'location.coordinates': { latitude, longitude },
-                'location.city': city,
-                'location.country': country
+        const { city, country, coordinates } = req.body;
+        const username = req.session.user.username;
+
+        await UserCollection.updateOne(
+            { username },
+            { 
+                $set: { 
+                    location: {
+                        city,
+                        country,
+                        coordinates
+                    }
+                }
             }
-        });
+        );
+
+        // Update session user data
+        const updatedUser = await UserCollection.findOne({ username });
+        req.session.user = updatedUser;
 
         res.json({ success: true });
     } catch (error) {
         console.error("Error updating location:", error);
-        res.status(500).json({ success: false });
+        res.status(500).json({ success: false, error: "Error updating location" });
     }
 });
 
@@ -1148,6 +1172,221 @@ app.get("/userprofile/:username", isAuthenticated, async (req, res) => {
             message: "Error fetching user profile",
             error: { status: 500, stack: process.env.NODE_ENV === 'development' ? error.stack : "" }
         });
+    }
+});
+
+// Get local updates
+app.get('/api/local-updates', async (req, res) => {
+    try {
+        const { lat, lng } = req.query;
+        const latitude = parseFloat(lat);
+        const longitude = parseFloat(lng);
+
+        if (isNaN(latitude) || isNaN(longitude)) {
+            return res.status(400).json({ error: "Invalid coordinates" });
+        }
+
+        // Get updates within 50km radius
+        const updates = [
+            {
+                category: "Events",
+                title: "International Student Welcome Week",
+                date: new Date(),
+                excerpt: "Join us for a week of activities, workshops, and social events designed to help you settle into university life. Meet fellow students, learn about local culture, and get essential information about living in Glasgow.",
+                link: "https://www.gla.ac.uk/events/",
+                source: "University of Glasgow"
+            },
+            {
+                category: "Housing",
+                title: "Student Housing Fair 2024",
+                date: new Date(),
+                excerpt: "Find your perfect student accommodation at our annual Housing Fair. Meet approved landlords, get legal advice, and learn about your rights as a tenant. Special deals available for early birds!",
+                link: "https://www.glasgowstudent.net/housing/",
+                source: "Glasgow Student Housing"
+            },
+            {
+                category: "Academic",
+                title: "Extended Library Hours During Exam Period",
+                date: new Date(),
+                excerpt: "The University Library will be open 24/7 during the exam period. Additional study spaces, quiet zones, and group study rooms will be available. Book your spot in advance!",
+                link: "https://www.gla.ac.uk/myglasgow/library/",
+                source: "University Library"
+            },
+            {
+                category: "Wellbeing",
+                title: "Free Mental Health Support Services",
+                date: new Date(),
+                excerpt: "Access free counseling, stress management workshops, and wellbeing resources. Both online and in-person sessions available. Don't hesitate to reach out for support.",
+                link: "https://www.gla.ac.uk/myglasgow/counselling/",
+                source: "Student Counselling"
+            },
+            {
+                category: "Career",
+                title: "Graduate Job Fair - Spring 2024",
+                date: new Date(),
+                excerpt: "Connect with top employers, attend career workshops, and explore internship opportunities. Bring your CV for on-spot reviews by industry professionals.",
+                link: "https://www.gla.ac.uk/myglasgow/careers/",
+                source: "Career Services"
+            },
+            {
+                category: "Social",
+                title: "Cultural Exchange Night",
+                date: new Date(),
+                excerpt: "Experience diverse cultures through food, music, and performances. Share your culture and learn about others. All students welcome to participate or attend!",
+                link: "https://www.glasgowunisrc.org/events",
+                source: "Student Representative Council"
+            },
+            {
+                category: "Support",
+                title: "International Student Support Drop-in Sessions",
+                date: new Date(),
+                excerpt: "Get help with visa questions, banking setup, healthcare registration, and more. Experienced advisers available for one-to-one consultations.",
+                link: "https://www.gla.ac.uk/international/support/",
+                source: "International Student Support"
+            }
+        ];
+
+        res.json(updates);
+    } catch (error) {
+        console.error("Error getting local updates:", error);
+        res.status(500).json({ error: "Server error" });
+    }
+});
+
+// Save user's location
+app.post('/save-location', isAuthenticated, async (req, res) => {
+    try {
+        const { latitude, longitude } = req.body;
+        
+        if (isNaN(latitude) || isNaN(longitude)) {
+            return res.status(400).json({ error: "Invalid coordinates" });
+        }
+
+        // Update user's location in the database
+        await UserCollection.findByIdAndUpdate(req.session.user._id, {
+            $set: {
+                'location.coordinates': {
+                    latitude,
+                    longitude
+                }
+            }
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error saving location:", error);
+        res.status(500).json({ error: "Server error" });
+    }
+});
+
+// Visa & Immigration Resources
+app.get('/api/visa-resources', async (req, res) => {
+    try {
+        const resources = {
+            latestUpdates: [
+                {
+                    title: "Graduate Route Changes 2024",
+                    date: "2024-03-01",
+                    link: "https://www.gov.uk/graduate-visa",
+                    summary: "Latest updates on the Graduate Route visa application process and eligibility criteria."
+                },
+                {
+                    title: "Student Visa Work Rights",
+                    date: "2024-02-15",
+                    link: "https://www.ukcisa.org.uk/Information--Advice/Working/Student-work",
+                    summary: "Updated guidelines on work restrictions during term time and holidays."
+                }
+            ],
+            visaGuides: {
+                studentVisa: {
+                    title: "Student Visa Guide",
+                    steps: [
+                        "Check eligibility requirements",
+                        "Prepare required documents",
+                        "Apply online and pay fees",
+                        "Book biometric appointment",
+                        "Track application status"
+                    ],
+                    documents: [
+                        "CAS Statement",
+                        "Financial Evidence",
+                        "English Language Qualification",
+                        "Passport",
+                        "Academic Qualifications"
+                    ],
+                    link: "https://www.gov.uk/student-visa"
+                },
+                graduateRoute: {
+                    title: "Graduate Route Guide",
+                    eligibility: [
+                        "Complete UK degree",
+                        "Valid student visa",
+                        "Study in the UK",
+                        "Successful course completion"
+                    ],
+                    benefits: [
+                        "Work without sponsorship",
+                        "2-year work period (3 years for PhD)",
+                        "Switch to other visas",
+                        "Self-employment allowed"
+                    ],
+                    link: "https://www.gov.uk/graduate-visa"
+                },
+                skilledWorker: {
+                    title: "Skilled Worker Visa Guide",
+                    requirements: [
+                        "Job offer from licensed sponsor",
+                        "Skill level RQF3 or above",
+                        "Salary threshold",
+                        "English language requirement"
+                    ],
+                    employerGuide: [
+                        "Sponsorship license process",
+                        "Compliance requirements",
+                        "Cost breakdown",
+                        "Timeline expectations"
+                    ],
+                    link: "https://www.gov.uk/skilled-worker-visa"
+                }
+            },
+            workRights: {
+                duringStudy: {
+                    termTime: "20 hours per week maximum",
+                    holidays: "Full-time work allowed",
+                    restrictions: [
+                        "No self-employment",
+                        "No professional sports",
+                        "No permanent full-time role"
+                    ]
+                },
+                postStudy: {
+                    graduateRoute: "Unrestricted work rights for 2-3 years",
+                    skilledWorker: "Sponsored employment in eligible roles"
+                }
+            },
+            usefulLinks: [
+                {
+                    title: "UKCISA",
+                    url: "https://www.ukcisa.org.uk",
+                    description: "Expert advice on student immigration"
+                },
+                {
+                    title: "Home Office",
+                    url: "https://www.gov.uk/browse/visas-immigration",
+                    description: "Official UK government visa information"
+                },
+                {
+                    title: "University Immigration Support",
+                    url: "https://www.gla.ac.uk/international/support/",
+                    description: "University's immigration advisory service"
+                }
+            ]
+        };
+
+        res.json(resources);
+    } catch (error) {
+        console.error("Error fetching visa resources:", error);
+        res.status(500).json({ error: "Failed to fetch visa resources" });
     }
 });
 

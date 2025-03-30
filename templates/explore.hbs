@@ -7,6 +7,7 @@
     <title>Explore | UniWay</title>
     <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         .explore-section {
             max-width: 1200px;
@@ -53,127 +54,11 @@
             line-height: 1.5;
         }
 
-        .search-bar {
-            width: 100%;
-            max-width: 600px;
-            margin: 20px auto;
-            position: relative;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 15px 20px;
-            border: 2px solid #e5e7eb;
-            border-radius: 10px;
-            font-size: 16px;
-            transition: all 0.3s ease;
-        }
-
-        .search-input:focus {
-            border-color: #6366f1;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-        }
-
-        .trending-topics {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 20px 0;
-        }
-
+        .search-bar,
+        .search-input,
+        .trending-topics,
         .topic-tag {
-            background: #f3f4f6;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 14px;
-            color: #4b5563;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .topic-tag:hover {
-            background: #6366f1;
-            color: white;
-        }
-
-        .latest-updates {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 20px;
-            margin-top: 30px;
-        }
-
-        .update-item {
-            background: white;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            transition: transform 0.2s;
-            border: 1px solid #e5e7eb;
-        }
-
-        .update-item:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .update-content {
-            flex-grow: 1;
-        }
-
-        .update-category {
-            font-size: 12px;
-            color: #6366f1;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 5px;
-        }
-
-        .update-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin: 5px 0;
-            color: #1f2937;
-        }
-
-        .update-date {
-            font-size: 12px;
-            color: #6b7280;
-            margin-bottom: 5px;
-        }
-
-        .update-excerpt {
-            font-size: 14px;
-            color: #4b5563;
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
-
-        .read-more {
-            color: #6366f1;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .read-more:hover {
-            text-decoration: underline;
-        }
-
-        .language-selector {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            z-index: 100;
-        }
-
-        .language-btn {
-            padding: 8px 15px;
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
+            display: none;
         }
 
         @media (max-width: 768px) {
@@ -538,7 +423,7 @@
             gap: 8px;
             padding: 12px 24px;
             background: #6366f1;
-  color: white;
+            color: white;
             text-decoration: none;
             border-radius: 8px;
             font-weight: 500;
@@ -548,6 +433,349 @@
         .chat-button:hover {
             background: #4f46e5;
             transform: translateY(-1px);
+        }
+
+        .visa-resources {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .quick-links .feature-link {
+            font-size: 14px;
+            color: #6366f1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quick-links .feature-link:hover {
+            text-decoration: underline;
+        }
+
+        .visa-support-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tool-tag {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .category-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        /* Remove language selector styles */
+        .language-selector,
+        .language-btn {
+            display: none;
+        }
+
+        .career-hub {
+            padding: 25px;
+        }
+
+        .career-resources {
+            margin-top: 20px;
+        }
+
+        .resource-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+        }
+
+        .resource-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-color: #6366f1;
+        }
+
+        .resource-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+
+        .resource-content h4 {
+            margin: 0 0 5px 0;
+            color: #374151;
+        }
+
+        .resource-content p {
+            margin: 0;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .resource-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .resource-tag {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Map Section Styles */
+        .map-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .map-container {
+            margin-top: 15px;
+  position: relative;
+        }
+
+        #map {
+            z-index: 1;
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .map-btn {
+            background: #6366f1;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .map-btn:hover {
+            background: #4f46e5;
+        }
+
+        .location-type-select {
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .location-marker {
+            cursor: pointer;
+        }
+
+        .location-info-window {
+            padding: 10px;
+        }
+
+        .location-info-window h3 {
+            margin: 0 0 5px 0;
+            color: #374151;
+        }
+
+        .location-info-window p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .location-modal {
+            position: fixed;
+  top: 0;
+  left: 0;
+            width: 100%;
+  height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            pointer-events: auto;
+        }
+
+        .custom-marker {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .location-info-window button.map-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+  color: white;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+        .location-info-window button.map-btn:hover {
+            background: #dc2626;
+}   
+        .roommate-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .roommate-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .action-btn:not(.secondary) {
+            background: #6366f1;
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            border: 1px solid #6366f1;
+            color: #6366f1;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}   
+
+        /* Roommate Profile Styles */
+        #roommate-profiles {
+            margin-top: 20px;
+        }
+
+        .roommate-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        .roommate-info {
+            margin-bottom: 15px;
+        }
+
+        .roommate-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .roommate-university {
+            color: #6366f1;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .roommate-details {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .roommate-preferences {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .preference-tag {
+            background: #f3f4f6;
+            color: #4b5563;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .roommate-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .roommate-buttons .action-btn {
+            flex: 1;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .roommate-buttons .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }   
     </style>
 </head>
@@ -612,36 +840,15 @@
         <!-- Main Content -->
         <main class="main-content">
             <div class="explore-section">
-                <div class="language-selector">
-                    <select class="language-btn" onchange="changeLanguage(this.value)">
-                        <option value="en">English</option>
-                        <option value="it">Italiano</option>
-                    </select>
-                </div>
-
-                <div class="search-bar">
-                    <input type="text" class="search-input" placeholder="Search for resources, guides, or connect with others...">
-                </div>
-
-                <div class="trending-topics">
-                    <div class="topic-tag">#VisaUpdates</div>
-                    <div class="topic-tag">#Accommodation</div>
-                    <div class="topic-tag">#MentalHealth</div>
-                    <div class="topic-tag">#StudentDeals</div>
-                    <div class="topic-tag">#JobSearch</div>
-                    <div class="topic-tag">#CulturalEvents</div>
-                </div>
-
                 <div class="latest-updates">
-                    <h2>📢 Latest Updates Near You</h2>
-                    <div id="updates-container">
-                        <div class="update-item">
-                            <div class="update-icon">📋</div>
-                            <div>
-                                <h3>Enable location to see local updates</h3>
-                                <p>Get information about events and updates in your area</p>
-                            </div>
-                        </div>
+                    <h2>📍 Latest Updates Near You</h2>
+                    <div id="location-prompt" class="location-prompt" style="display: block;">
+                        <p>Enable location to see local updates</p>
+                        <p class="subtitle">Get information about events and updates in your area</p>
+                        <button onclick="handleLocationEnable()" class="location-btn">Enable Location</button>
+                    </div>
+                    <div id="updates-container" class="updates-container" style="display: none;">
+                        <!-- Updates will be populated here -->
                     </div>
                 </div>
 
@@ -666,27 +873,31 @@
                 <div class="location-section">
                     <h2>📍 Your Location</h2>
                     <div class="location-info">
-                        <p id="locationStatus">Click the button below to get local updates</p>
-                        <button id="getLocationBtn" class="location-btn">Get Local Updates</button>
+                        <p id="locationStatus">Your location will be used to show relevant updates and information</p>
                         <div id="locationDetails" class="location-details" style="display: none;">
                             <p>Current Area: <span id="address">Loading...</span></p>
                         </div>
                     </div>
                 </div>
 
-                <div class="explore-grid">
-                    <!-- Visa & Immigration -->
-                    <div class="category-card" onclick="location.href='/visa-support'">
-                        <div class="category-icon">🛂</div>
-                        <h3 class="category-title">Visa & Immigration</h3>
-                        <p class="category-description">
-                            • Latest visa updates
-                            • Application guides
-                            • Work permit information
-                            • Graduate route details
-                        </p>
+                <!-- Interactive Map Section -->
+                <div class="map-section">
+                    <h2>🗺️ Student-Friendly Locations</h2>
+                    <div class="map-container">
+                        <div id="map" style="height: 400px; width: 100%; border-radius: 10px;"></div>
+                        <div class="map-controls">
+                            <button onclick="addNewLocation()" class="map-btn">Add New Location</button>
+                            <select id="locationType" class="location-type-select">
+                                <option value="library">Library</option>
+                                <option value="cafe">Café</option>
+                                <option value="study">Study Spot</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
                     </div>
+                </div>
 
+                <div class="explore-grid">
                     <!-- Housing Hub -->
                     <div class="category-card" id="housing">
                         <h2>Housing Hub 🏠</h2>
@@ -699,69 +910,128 @@
                             </div>
                         </div>
 
+                        <!-- Housing Resources -->
+                        <div class="housing-resources">
+                            <h3>Housing Resources</h3>
+                            <div class="resources-grid">
+                                <a href="https://www.glasgow.gov.uk/article/17123/Housing-and-Homelessness" class="resource-item" target="_blank">
+                                    <div class="resource-icon">🏛️</div>
+                                    <div class="resource-content">
+                                        <h4>Glasgow City Council Housing</h4>
+                                        <p>Official housing support, social housing options, and tenant rights information</p>
+                                        <div class="council-services">
+                                            <span class="service-tag">Housing Support</span>
+                                            <span class="service-tag">Tenant Rights</span>
+                                            <span class="service-tag">Council Services</span>
+                                        </div>
+                                    </div>
+                                </a>
+
+                                <a href="https://www.rightmove.co.uk/student-accommodation/Glasgow.html" class="resource-item" target="_blank">
+                                    <div class="resource-icon">🏠</div>
+                                    <div class="resource-content">
+                                        <h4>Private Student Lettings</h4>
+                                        <p>Find private student accommodation across different Glasgow areas</p>
+                                        <div class="council-services">
+                                            <span class="service-tag">Private Rentals</span>
+                                            <span class="service-tag">Student Flats</span>
+                                        </div>
+                                    </div>
+                                </a>
+
+                                <a href="https://www.gla.ac.uk/study/accommodation/privateaccommodation/areasofglasgow/" class="resource-item" target="_blank">
+                                    <div class="resource-icon">🗺️</div>
+                                    <div class="resource-content">
+                                        <h4>Glasgow Area Guides</h4>
+                                        <p>Popular student areas: West End, City Centre, Southside</p>
+                                        <div class="council-services">
+                                            <span class="service-tag">West End</span>
+                                            <span class="service-tag">City Centre</span>
+                                            <span class="service-tag">Southside</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
                         <!-- Roommate Finder Section -->
                         <div class="roommate-finder-section">
                             <h3>Roommate Finder</h3>
                             <p>Find compatible roommates based on preferences, lifestyle, and shared interests.</p>
                             <div class="roommate-actions">
                                 <button onclick="window.location.href='/create-roommate-profile'" class="action-btn">Create Profile</button>
-                                <button onclick="window.location.href='/roommate-finder'" class="action-btn secondary">Browse Profiles</button>
+                                <button onclick="showRoommateProfiles()" class="action-btn secondary">Browse Profiles</button>
+                            </div>
+                            <div id="roommate-profiles" style="display: none;">
+                                <!-- Example Roommate Card -->
+                                <div class="roommate-card">
+                                    <div class="roommate-info">
+                                        <div class="roommate-details">
+                                            <div class="roommate-name">Alexa A.</div>
+                                            <div class="roommate-university">strathclyde</div>
+                                            <div>Not specified Student</div>
+                                            <div>Budget: £400/month</div>
+                                            <div>Moving in: Not specified</div>
+                                        </div>
+                                    </div>
+                                    <div class="roommate-preferences">
+                                        <span class="preference-tag">neat</span>
+                                        <span class="preference-tag">early-bird</span>
+                                        <span class="preference-tag">non-smoker</span>
+                                    </div>
+                                    <div class="roommate-buttons">
+                                        <button class="action-btn">Contact</button>
+                                        <button class="action-btn secondary" onclick="sendFriendRequest('{{userId}}')">Send Friend Request</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Dynamic Housing Resources -->
-                        <div class="housing-resources">
-                            <h3>Housing Resources</h3>
-                            <div id="location-resources" class="resources-grid">
-                                <!-- Will be populated based on location -->
-                            </div>
-                        </div>
-
-                        <!-- Dynamic Housing Rights -->
+                        <!-- Housing Rights -->
                         <div class="housing-faq">
                             <h3>Your Housing Rights</h3>
-                            <div id="location-rights" class="faq-list">
-                                <!-- Will be populated based on location -->
+                            <div class="faq-list">
+                                <div class="faq-item">
+                                    <h4>Private Residential Tenancy</h4>
+                                    <p>In Scotland, most new tenancies are Private Residential Tenancies, offering enhanced rights and security.</p>
+                                </div>
+                                <div class="faq-item">
+                                    <h4>Rent Pressure Zones</h4>
+                                    <p>Some areas in Glasgow may be designated as Rent Pressure Zones, limiting rent increases.</p>
+                                </div>
+                                <div class="faq-item">
+                                    <h4>Scottish Deposit Scheme</h4>
+                                    <p>Deposits must be registered with SafeDeposits Scotland, Letting Protection Service Scotland, or mydeposits Scotland.</p>
+                                </div>
                             </div>
-                            <a href="https://www.mygov.scot/housing-rights" id="rights-learn-more" class="learn-more-link" target="_blank">Learn More About Your Rights →</a>
+                            <a href="https://www.mygov.scot/housing-rights" class="learn-more-link" target="_blank">Learn More About Your Rights →</a>
                         </div>
                     </div>
 
-                    <!-- Mental Health & Wellbeing -->
-                    <div class="category-card" onclick="location.href='/wellbeing'">
-                        <div class="category-icon">🧠</div>
-                        <h3 class="category-title">Mental Health & Wellbeing</h3>
-                        <p class="category-description">
-                            • Counseling services
-                            • Peer support
-                            • Wellness resources
-                            • Crisis help
-                        </p>
-                    </div>
-
-                    <!-- Social Connection -->
-                    <div class="category-card" onclick="location.href='/connect'">
-                        <div class="category-icon">🤝</div>
-                        <h3 class="category-title">Social Connection</h3>
-                        <p class="category-description">
-                            • Cultural events
-                            • Friend finder
-                            • Interest groups
-                            • Social activities
-                        </p>
-                    </div>
-
-                    <!-- Career & Jobs -->
-                    <div class="category-card" onclick="location.href='/careers'">
+                    <!-- Career & Job Support -->
+                    <div class="category-card">
                         <div class="category-icon">💼</div>
-                        <h3 class="category-title">Career & Jobs</h3>
-                        <p class="category-description">
-                            • Job listings
-                            • CV workshops
-                            • Interview prep
-                            • Career advice
-                        </p>
-                    </div>
+                        <h3 class="category-title">Career & Job Support</h3>
+                        <p class="category-description">Access your university's career services and professional development resources.</p>
+                        <div class="resource-list">
+                            <div class="resource-item">
+                                <img src="/images/careers.png" alt="Careers">
+                                <a href="https://www.gla.ac.uk/students/careers/" target="_blank">University of Glasgow Careers Service</a>
+                            </div>
+                            <div class="resource-item">
+                                <img src="/images/careers.png" alt="Careers">
+                                <a href="https://www.strath.ac.uk/studywithus/careers/" target="_blank">University of Strathclyde Careers Service</a>
+                            </div>
+                            <div class="resource-item">
+                                <img src="/images/careers.png" alt="Careers">
+                                <a href="https://www.gcu.ac.uk/student/careers/" target="_blank">Glasgow Caledonian University Careers Service</a>
+                            </div>
+                            <div class="resource-item">
+                                <img src="/images/careers.png" alt="Careers">
+                                <a href="https://www.prospects.ac.uk/" target="_blank">Prospects - Graduate Careers</a>
+                            </div>
+                        </div>
+        </div>
 
                     <!-- Daily Life -->
                     <div class="category-card" onclick="location.href='/daily-life'">
@@ -773,318 +1043,307 @@
                             • Transport tips
                             • Student deals
                         </p>
-                    </div>
-
-                    <!-- Healthcare Guide -->
-                    <div class="category-card" onclick="location.href='/healthcare'">
-                        <div class="category-icon">⚕️</div>
-                        <h3 class="category-title">Healthcare Guide</h3>
-                        <p class="category-description">
-                            • GP registration
-                            • NHS services
-                            • Medical support
-                            • Emergency care
-                        </p>
-        </div>
-
-                    <!-- Academic Support -->
-                    <div class="category-card" onclick="location.href='/academic'">
-                        <div class="category-icon">📚</div>
-                        <h3 class="category-title">Academic Support</h3>
-                        <p class="category-description">
-                            • Study groups
-                            • Language help
-                            • Writing support
-                            • Tutoring services
-                        </p>
         </div>
         </div>
         </div>
         </main>
     </div>
 
-<script src="https://maps.googleapis.com/maps/api/js?key={{mapApiKey}}&libraries=places"></script>
-<script>
-    let map;
-    let markers = [];
-    let currentPosition;
-    let placesService;
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Add the showRoommateProfiles function
+        function showRoommateProfiles() {
+            const profilesSection = document.getElementById('roommate-profiles');
+            if (profilesSection) {
+                profilesSection.style.display = profilesSection.style.display === 'none' ? 'block' : 'none';
+            }
+        }
 
-    // Initialize map with default center (Glasgow)
-    function initMap() {
-        const glasgow = { lat: 55.8642, lng: -4.2518 };
-        map = new google.maps.Map(document.getElementById('map'), {
-            center: glasgow,
-            zoom: 14,
-            styles: [
-                {
-                    featureType: 'poi',
-                    elementType: 'labels',
-                    stylers: [{ visibility: 'off' }]
+        // Existing sendFriendRequest function
+        function sendFriendRequest(userId) {
+            fetch('/api/friend-request', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ userId: userId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Friend request sent successfully!');
+                    // Optionally disable the button or update its text
+                    const button = event.target;
+                    button.disabled = true;
+                    button.textContent = 'Request Sent';
+                } else {
+                    alert('Failed to send friend request: ' + data.message);
                 }
-            ]
-        });
-        placesService = new google.maps.places.PlacesService(map);
-    }
-
-    function handleLocationError(error) {
-        const locationStatus = document.getElementById('locationStatus');
-        switch(error.code) {
-            case error.PERMISSION_DENIED:
-                locationStatus.textContent = 'Location access denied. Please enable location services.';
-                break;
-            case error.POSITION_UNAVAILABLE:
-                locationStatus.textContent = 'Location information unavailable.';
-                break;
-            case error.TIMEOUT:
-                locationStatus.textContent = 'Location request timed out.';
-                break;
-            default:
-                locationStatus.textContent = 'An unknown error occurred.';
-                break;
-        }
-    }
-
-    // Modified geolocation function to update content
-    document.getElementById('getLocationBtn').addEventListener('click', () => {
-        const locationStatus = document.getElementById('locationStatus');
-        const locationDetails = document.getElementById('locationDetails');
-
-        if (!navigator.geolocation) {
-            locationStatus.textContent = 'Geolocation is not supported by your browser';
-            return;
-        }
-
-        locationStatus.textContent = 'Finding your location...';
-
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const latitude = position.coords.latitude;
-                const longitude = position.coords.longitude;
-
-                // Get address using reverse geocoding
-                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        const address = data.display_name;
-                        const city = data.address.city || data.address.town || 'Glasgow'; // Default to Glasgow if city not found
-                        document.getElementById('address').textContent = address;
-                        locationDetails.style.display = 'block';
-                        locationStatus.textContent = `Location found! Showing local updates for ${city}`;
-
-                        // Update content based on location
-                        updateLocalContent(city);
-                        updateHousingContent(city);
-                    })
-                    .catch(() => {
-                        document.getElementById('address').textContent = 'Address lookup failed';
-                        locationStatus.textContent = 'Location found, but unable to get precise address';
-                        // Default to Glasgow
-                        updateLocalContent('Glasgow');
-                        updateHousingContent('Glasgow');
-                    });
-            },
-            (error) => {
-                handleLocationError(error);
-                // Default to Glasgow on error
-                updateLocalContent('Glasgow');
-                updateHousingContent('Glasgow');
-            },
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-        );
-    });
-
-    // Housing resources by location with verified URLs
-    const housingResources = {
-        'Glasgow': {
-            council: {
-                name: 'Glasgow City Council Housing',
-                url: 'https://www.glasgow.gov.uk/housing',
-                icon: '🏛️',
-                description: 'Official housing support, social housing options, and tenant rights information',
-                tags: ['Housing Support', 'Tenant Rights', 'Council Services']
-            },
-            private: {
-                name: 'Private Student Lettings',
-                url: 'https://www.rightmove.co.uk/student-accommodation/Glasgow.html',
-                icon: '🏠',
-                description: 'Find private student accommodation across different Glasgow areas',
-                tags: ['Private Rentals', 'Student Flats']
-            },
-            areas: {
-                name: 'Glasgow Area Guides',
-                url: 'https://peoplemakeglasgow.com/neighbourhoods',
-                icon: '🗺️',
-                description: 'Popular student areas: West End, City Centre, Southside',
-                tags: ['West End', 'City Centre', 'Southside']
-            },
-            rights: {
-                title: 'Scotland-Specific Housing Rights',
-                items: [
-                    {
-                        title: 'Private Residential Tenancy',
-                        content: 'In Scotland, most new tenancies are Private Residential Tenancies, offering enhanced rights and security.'
-                    },
-                    {
-                        title: 'Rent Pressure Zones',
-                        content: 'Some areas in Glasgow may be designated as Rent Pressure Zones, limiting rent increases.'
-                    },
-                    {
-                        title: 'Scottish Deposit Scheme',
-                        content: 'Deposits must be registered with SafeDeposits Scotland, Letting Protection Service Scotland, or mydeposits Scotland.'
-                    }
-                ],
-                learnMoreUrl: 'https://www.gov.scot/policies/private-renting/'
-            }
-        },
-        'Edinburgh': {
-            council: {
-                name: 'Edinburgh City Council Housing',
-                url: 'https://www.edinburgh.gov.uk/housing',
-                icon: '🏛️',
-                description: 'Official housing support and services in Edinburgh',
-                tags: ['Council Housing', 'Housing Advice', 'Support Services']
-            },
-            private: {
-                name: 'Edinburgh Student Housing',
-                url: 'https://www.rightmove.co.uk/student-accommodation/Edinburgh.html',
-                icon: '🏠',
-                description: 'Student accommodation across Edinburgh',
-                tags: ['Private Rentals', 'Student Flats']
-            },
-            areas: {
-                name: 'Edinburgh Area Guide',
-                url: 'https://edinburgh.org/neighbourhoods/',
-                icon: '🗺️',
-                description: 'Popular student areas: Old Town, Newington, Marchmont',
-                tags: ['Old Town', 'Newington', 'Marchmont']
-            },
-            rights: {
-                title: 'Edinburgh Housing Rights',
-                items: [
-                    {
-                        title: 'HMO Licensing',
-                        content: 'Properties with 3+ unrelated tenants must have an HMO license in Edinburgh.'
-                    },
-                    {
-                        title: 'Festival Season',
-                        content: 'Special protections during Edinburgh Festival season regarding temporary lets and rent increases.'
-                    }
-                ],
-                learnMoreUrl: 'https://www.edinburgh.gov.uk/private-tenants'
-            }
-        }
-    };
-
-    // Function to update housing content based on location
-    function updateHousingContent(city) {
-        const resources = housingResources[city] || housingResources['Glasgow']; // Default to Glasgow
-        const localInfo = document.getElementById('local-housing-info');
-        const resourcesGrid = document.getElementById('location-resources');
-        const rightsSection = document.getElementById('location-rights');
-        const learnMoreLink = document.getElementById('rights-learn-more');
-
-        // Update local housing info
-        localInfo.innerHTML = `
-            <div class="local-info-card">
-                <h4>📍 ${city} Housing Overview</h4>
-                <p>Showing relevant housing information and resources for ${city}</p>
-            </div>
-        `;
-
-        // Update resources
-        resourcesGrid.innerHTML = Object.values(resources)
-            .filter(r => r.url) // Only show items with URLs
-            .map(resource => `
-                <a href="${resource.url}" class="resource-item" target="_blank">
-                    <div class="resource-icon">${resource.icon}</div>
-                    <div class="resource-content">
-                        <h4>${resource.name}</h4>
-                        <p>${resource.description}</p>
-                        ${resource.tags ? `
-                            <div class="council-services">
-                                ${resource.tags.map(tag => `<span class="service-tag">${tag}</span>`).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-                </a>
-            `).join('');
-
-        // Update rights section
-        if (resources.rights) {
-            rightsSection.innerHTML = resources.rights.items
-                .map(item => `
-                    <div class="faq-item">
-                        <h4>${item.title}</h4>
-                        <p>${item.content}</p>
-</div>
-                `).join('');
-            learnMoreLink.href = resources.rights.learnMoreUrl;
-        }
-    }
-
-    // Function to update the latest updates based on location
-    function updateLocalContent(city) {
-        // Update housing content
-        updateHousingContent(city);
-
-        // Update other content as needed
-        const updatesContainer = document.getElementById('updates-container');
-        
-        // Default updates for Glasgow with verified working links
-        const glasgowUpdates = {
-            // ... existing updates code ...
-        };
-
-        // ... rest of the existing updateLocalContent function ...
-    }
-
-    // Load default content when page loads
-    document.addEventListener('DOMContentLoaded', function() {
-        // Load default housing content for Glasgow
-        updateHousingContent('Glasgow');
-
-        // ... rest of the existing DOMContentLoaded code ...
-    });
-
-    // Language selector functionality
-    function changeLanguage(lang) {
-        console.log('Language changed to:', lang);
-    }
-
-    // Initialize map when page loads
-    window.addEventListener('load', initMap);
-
-    // Also update the category cards to use working links
-    document.addEventListener('DOMContentLoaded', function() {
-        const categoryLinks = {
-            'visa-support': 'https://www.ukcisa.org.uk/Information--Advice',
-            'housing': 'https://www.gla.ac.uk/postgraduate/accommodation/',
-            'wellbeing': 'https://www.gla.ac.uk/myglasgow/counselling/',
-            'connect': 'https://www.glasgowunisrc.org/events',
-            'careers': 'https://www.gla.ac.uk/myglasgow/careers/',
-            'daily-life': 'https://peoplemakeglasgow.com/things-to-do',
-            'healthcare': 'https://www.nhsinform.scot/care-support-and-rights/health-rights/access/healthcare-for-overseas-visitors',
-            'academic': 'https://www.gla.ac.uk/myglasgow/leads/students/'
-        };
-
-        document.querySelectorAll('.category-card').forEach(card => {
-            card.addEventListener('click', function(e) {
-                const href = this.getAttribute('onclick').match(/\'(.+)\'/)[1];
-                const newLink = categoryLinks[href.replace('/', '')] || 'https://www.gla.ac.uk';
-                window.open(newLink, '_blank');
-                e.preventDefault();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to send friend request. Please try again.');
             });
-        });
-    });
+        }
 
-    // Prevent the housing card from redirecting when clicking the roommate link
-    document.querySelector('.feature-link').addEventListener('click', function(e) {
-        e.stopPropagation();
-        window.location.href = this.href;
-    });
-</script>
+        let map;
+        let markers = [];
+        let locations = [];
 
+        // Initialize map
+        function initMap() {
+            // Center on Glasgow
+            map = L.map('map').setView([55.8642, -4.2518], 14);
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Load saved locations
+            loadSavedLocations();
+        }
+
+        // Function to add a new location
+        function addNewLocation() {
+            const locationType = document.getElementById('locationType').value;
+            
+            // Remove any existing modals
+            const existingModal = document.querySelector('.location-modal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Create a modal for adding location details
+            const modal = document.createElement('div');
+            modal.className = 'location-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Add New ${locationType.charAt(0).toUpperCase() + locationType.slice(1)}</h3>
+                    <p>Click on the map to add your location</p>
+                    <div id="locationForm" style="display: none;">
+                        <input type="text" id="locationName" placeholder="Location name" style="width: 100%; margin-bottom: 10px;">
+                        <textarea id="locationDescription" placeholder="Description (optional)" style="width: 100%; margin-bottom: 10px;"></textarea>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="saveLocation()" class="map-btn">Save Location</button>
+                            <button onclick="cancelAddLocation()" class="map-btn" style="background: #ef4444;">Cancel</button>
+                        </div>
+                    </div>
+</div>
+            `;
+            document.body.appendChild(modal);
+
+            // Add click listener to map
+            map.once('click', function(e) {
+                const position = e.latlng;
+                const locationForm = document.getElementById('locationForm');
+                if (locationForm) {
+                    locationForm.style.display = 'block';
+                    modal.dataset.lat = position.lat;
+                    modal.dataset.lng = position.lng;
+                    
+                    // Add temporary marker
+                    const tempMarker = L.marker([position.lat, position.lng], {
+                        icon: getMarkerIcon(locationType)
+                    }).addTo(map);
+                    markers.push(tempMarker); // Add to markers array
+                    modal.dataset.tempMarkerId = markers.length - 1;
+                }
+            });
+        }
+
+        // Function to cancel adding a location
+        function cancelAddLocation() {
+            const modal = document.querySelector('.location-modal');
+            if (modal) {
+                // Remove temporary marker if it exists
+                const tempMarkerId = modal.dataset.tempMarkerId;
+                if (tempMarkerId !== undefined) {
+                    const tempMarker = markers[tempMarkerId];
+                    if (tempMarker) {
+                        map.removeLayer(tempMarker);
+                        markers[tempMarkerId] = null;
+                    }
+                }
+                modal.remove();
+            }
+            map.off('click');
+        }
+
+        // Function to delete a location
+        function deleteLocation(locationId) {
+            const userId = '{{user._id}}';
+            const locationIndex = locations.findIndex(loc => loc.id === locationId);
+            
+            if (locationIndex === -1) return;
+            
+            const location = locations[locationIndex];
+            
+            // Check if current user is the creator
+            if (location.userId !== userId) {
+                alert('You can only delete locations that you have added.');
+                return;
+            }
+
+            // Remove marker from map
+            const marker = markers[locationIndex];
+            if (marker) {
+                map.removeLayer(marker);
+                markers[locationIndex] = null;
+            }
+
+            // Remove location from arrays
+            locations.splice(locationIndex, 1);
+            markers.splice(locationIndex, 1);
+
+            // Update localStorage
+            localStorage.setItem('studentLocations', JSON.stringify(locations));
+
+            // Close any open popups
+            map.closePopup();
+        }
+
+        // Function to save a new location
+        function saveLocation() {
+            const modal = document.querySelector('.location-modal');
+            const name = document.getElementById('locationName').value;
+            const description = document.getElementById('locationDescription').value;
+            const type = document.getElementById('locationType').value;
+            const lat = parseFloat(modal.dataset.lat);
+            const lng = parseFloat(modal.dataset.lng);
+            const userId = '{{user._id}}';
+
+            if (!name) {
+                alert('Please enter a location name');
+                return;
+            }
+
+            // Remove temporary marker if it exists
+            const tempMarkerId = modal.dataset.tempMarkerId;
+            if (tempMarkerId !== undefined) {
+                const tempMarker = markers[tempMarkerId];
+                if (tempMarker) {
+                    map.removeLayer(tempMarker);
+                    markers[tempMarkerId] = null;
+                }
+            }
+
+            // Generate unique ID and get timestamp
+            const locationId = Date.now().toString();
+            const timestamp = new Date().toISOString();
+
+            // Create new permanent marker
+            const marker = L.marker([lat, lng], {
+                icon: getMarkerIcon(type)
+            }).addTo(map);
+
+            // Create popup content with delete button
+            const popupContent = document.createElement('div');
+            popupContent.className = 'location-info-window';
+            const currentUserId = '{{user._id}}';
+            const deleteButtonHtml = currentUserId === userId ? 
+                '<button class="map-btn" style="background: #ef4444; margin-top: 10px;">Delete Location</button>' : '';
+            
+            popupContent.innerHTML = `
+                <h3>${name}</h3>
+                <p>${description || 'No description provided'}</p>
+                <p><strong>Type:</strong> ${type}</p>
+                ${deleteButtonHtml}
+            `;
+
+            // Add click event listener to delete button only if user is creator
+            if (currentUserId === userId) {
+                const deleteButton = popupContent.querySelector('button');
+                deleteButton.addEventListener('click', () => {
+                    if (confirm('Are you sure you want to delete this location?')) {
+                        deleteLocation(locationId);
+                    }
+                });
+            }
+
+            marker.bindPopup(popupContent);
+
+            // Save to locations array
+            const newLocation = {
+                id: locationId,
+                name: name,
+                description: description,
+                type: type,
+                position: { lat: lat, lng: lng },
+                createdAt: timestamp,
+                userId: userId
+            };
+
+            locations.push(newLocation);
+            markers.push(marker);
+
+            // Save to localStorage
+            localStorage.setItem('studentLocations', JSON.stringify(locations));
+
+            // Remove modal and click handler
+            modal.remove();
+            map.off('click');
+        }
+
+        // Function to get marker icon based on type
+        function getMarkerIcon(type) {
+            const icons = {
+                library: '📚',
+                cafe: '☕',
+                study: '📖',
+                other: '📍'
+            };
+            return L.divIcon({
+                html: icons[type] || icons.other,
+                className: 'custom-marker',
+                iconSize: [25, 25]
+            });
+        }
+
+        // Function to load saved locations
+        function loadSavedLocations() {
+            const savedLocations = localStorage.getItem('studentLocations');
+            const currentUserId = '{{user._id}}';
+            
+            if (savedLocations) {
+                locations = JSON.parse(savedLocations);
+                locations.forEach((location, index) => {
+                    const marker = L.marker([location.position.lat, location.position.lng], {
+                        icon: getMarkerIcon(location.type)
+                    }).addTo(map);
+
+                    // Create popup content with delete button only for creator
+                    const popupContent = document.createElement('div');
+                    popupContent.className = 'location-info-window';
+                    const deleteButtonHtml = currentUserId === location.userId ? 
+                        '<button class="map-btn" style="background: #ef4444; margin-top: 10px;">Delete Location</button>' : '';
+                    
+                    popupContent.innerHTML = `
+                        <h3>${location.name}</h3>
+                        <p>${location.description || 'No description provided'}</p>
+                        <p><strong>Type:</strong> ${location.type}</p>
+                        ${deleteButtonHtml}
+                    `;
+
+                    // Add click event listener to delete button only if user is creator
+                    if (currentUserId === location.userId) {
+                        const deleteButton = popupContent.querySelector('button');
+                        deleteButton.addEventListener('click', () => {
+                            if (confirm('Are you sure you want to delete this location?')) {
+                                deleteLocation(location.id);
+                            }
+                        });
+                    }
+
+                    marker.bindPopup(popupContent);
+                    markers[index] = marker;
+                });
+            }
+        }
+
+        // Initialize map when page loads
+        window.addEventListener('load', initMap);
+    </script>
 </body>
 </html>
 

@@ -213,6 +213,236 @@
         .event-card:hover {
             transform: translateX(5px);
         }
+
+        .healthcare-guide {
+            padding: 20px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .step {
+            position: relative;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 30px;
+            height: 30px;
+            background: #6366f1;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .emergency-services {
+            background: #fff5f5;
+        }
+
+        .emergency-contacts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .contact-item {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #6366f1;
+        }
+
+        .phone {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: #6366f1;
+            margin: 5px 0;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .service-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .service-item h4 {
+            color: #6366f1;
+            margin-bottom: 10px;
+        }
+
+        .service-item ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .service-item li {
+            padding: 5px 0;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .resources-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .resource-link {
+            display: block;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+        }
+
+        .resource-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .resource-link span {
+            display: block;
+            color: #6366f1;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .resource-link p {
+            margin: 0;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .location-prompt {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .location-btn {
+            padding: 12px 24px;
+            background: #0095f6;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .location-btn:hover {
+            background: #0081d6;
+            transform: translateY(-2px);
+        }
+
+        /* Visa Section Styles */
+        .visa-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .visa-content {
+            margin-top: 20px;
+        }
+
+        .visa-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .visa-list li {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+            color: #4b5563;
+        }
+
+        .visa-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+        }
+
+        .resource-links {
+            display: grid;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .resource-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+        }
+
+        .resource-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: #f3f4f6;
+        }
+
+        .resource-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .resource-text h4 {
+            margin: 0 0 5px 0;
+            color: #374151;
+        }
+
+        .resource-text p {
+            margin: 0;
+            font-size: 14px;
+            color: #6b7280;
     </style>
 </head>
 <body>
@@ -246,6 +476,10 @@
                     <img src="/images/Notifications.png" alt="Notifications">
                     <span>Notifications</span>
                 </a>
+                <a href="/support" class="nav-item active">
+                    <img src="/images/support.png" alt="Support">
+                    <span>Support</span>
+                </a>
                 {{#if user}}
                     <a href="/profile" class="nav-item">
                         <img src="/images/Myprofile.png" alt="Profile">
@@ -273,36 +507,82 @@
         <main class="main-content">
             <div class="support-section">
                 <div class="welcome-banner">
-                    <h1>👋 Welcome to Your Scottish Student Hub!</h1>
-                    <p>Your one-stop destination for support, resources, and connecting with fellow international students in Glasgow and across Scotland</p>
+                    <h1>👋 Welcome to Your Student Support Hub!</h1>
+                    {{#if location}}
+                        <p>Your one-stop destination for support, resources, and connecting with fellow international students in {{location.city}}, {{location.country}}</p>
+                    {{else}}
+                        <p>Your one-stop destination for support, resources, and connecting with fellow international students</p>
+                        <p class="location-prompt">Enable location to see resources specific to your area!</p>
+                        <button onclick="setupLocation()" class="location-btn">Enable Location</button>
+                    {{/if}}
                 </div>
 
-                <div class="support-card">
-                    <h2>🏠 Housing & Accommodation in Glasgow</h2>
-                    <p>Find the perfect place to stay in Glasgow with our comprehensive guides and resources!</p>
-                    <ul class="resource-list">
-                        <li class="resource-item">
-                            <img src="/images/house.png" alt="Housing">
-                            <a href="https://www.gcu.ac.uk/student/studentlife/accommodation/" target="_blank">GCU Accommodation Services</a>
-                        </li>
-                        <li class="resource-item">
-                            <img src="/images/map.png" alt="Areas">
-                            <a href="https://www.strath.ac.uk/studywithus/accommodation/" target="_blank">Strathclyde Housing Options</a>
-                        </li>
-                        <li class="resource-item">
-                            <img src="/images/contract.png" alt="Legal">
-                            <a href="https://www.gla.ac.uk/myglasgow/accommodation/" target="_blank">UofG Accommodation Office</a>
-                        </li>
-                    </ul>
-                    <div class="quick-tips">
-                        <h3>Glasgow Housing Tips</h3>
-                        <ul>
-                            <li>Popular student areas: West End, City Centre, Dennistoun</li>
-                            <li>Register with SafeDeposits Scotland for deposit protection</li>
-                            <li>Consider Glasgow Subway/SPT accessibility when choosing location</li>
-                        </ul>
+                {{#if location}}
+                    {{#if (eq location.country "Scotland")}}
+                        <!-- Scottish-specific content -->
+                        <div class="support-card">
+                            <h2>🏠 Housing & Accommodation in {{location.city}}</h2>
+                            <p>Find the perfect place to stay in {{location.city}} with our comprehensive guides and resources!</p>
+                            <ul class="resource-list">
+                                <li class="resource-item">
+                                    <img src="/images/house.png" alt="Housing">
+                                    <a href="https://www.gcu.ac.uk/student/studentlife/accommodation/" target="_blank">GCU Accommodation Services</a>
+                                </li>
+                                <li class="resource-item">
+                                    <img src="/images/map.png" alt="Areas">
+                                    <a href="https://www.strath.ac.uk/studywithus/accommodation/" target="_blank">Strathclyde Housing Options</a>
+                                </li>
+                                <li class="resource-item">
+                                    <img src="/images/contract.png" alt="Legal">
+                                    <a href="https://www.gla.ac.uk/myglasgow/accommodation/" target="_blank">UofG Accommodation Office</a>
+                                </li>
+                            </ul>
+                            <div class="quick-tips">
+                                <h3>{{location.city}} Housing Tips</h3>
+                                <ul>
+                                    <li>Popular student areas: West End, City Centre, Dennistoun</li>
+                                    <li>Register with SafeDeposits Scotland for deposit protection</li>
+                                    <li>Consider Glasgow Subway/SPT accessibility when choosing location</li>
+                                </ul>
+                            </div>
+                        </div>
+                    {{else}}
+                        <!-- Generic content for other locations -->
+                        <div class="support-card">
+                            <h2>🏠 Housing & Accommodation in {{location.city}}</h2>
+                            <p>Find the perfect place to stay in {{location.city}} with our comprehensive guides and resources!</p>
+                            <ul class="resource-list">
+                                <li class="resource-item">
+                                    <img src="/images/house.png" alt="Housing">
+                                    <a href="#" target="_blank">Local Accommodation Services</a>
+                                </li>
+                                <li class="resource-item">
+                                    <img src="/images/map.png" alt="Areas">
+                                    <a href="#" target="_blank">Area Guides</a>
+                                </li>
+                                <li class="resource-item">
+                                    <img src="/images/contract.png" alt="Legal">
+                                    <a href="#" target="_blank">Housing Rights Information</a>
+                                </li>
+                            </ul>
+                            <div class="quick-tips">
+                                <h3>{{location.city}} Housing Tips</h3>
+                                <ul>
+                                    <li>Research popular student areas</li>
+                                    <li>Check local deposit protection schemes</li>
+                                    <li>Consider public transport accessibility</li>
+                                </ul>
+                            </div>
+                        </div>
+                    {{/if}}
+                {{else}}
+                    <!-- Default content when location is not available -->
+                    <div class="support-card">
+                        <h2>🏠 Housing & Accommodation</h2>
+                        <p>Enable location to see housing resources specific to your area!</p>
+                        <button onclick="setupLocation()" class="location-btn">Enable Location</button>
                     </div>
-                </div>
+                {{/if}}
 
                 <div class="support-card">
                     <h2>🤝 Glasgow Student Community</h2>
@@ -398,19 +678,159 @@
                     </div>
                 </div>
 
-                <div class="emergency-box">
-                    <h3>📞 Emergency Support in Glasgow</h3>
-                    <p>If you need immediate assistance:</p>
-                    <p>Emergency Services: <strong>999</strong></p>
-                    <p>NHS 24: <strong>111</strong></p>
-                    <p>Glasgow Uni Security: <strong>+44 (0)141 330 4282</strong></p>
-                    <p>Strathclyde Security: <strong>+44 (0)141 548 3333</strong></p>
-                    <p>GCU Security: <strong>+44 (0)141 331 3121</strong></p>
-                    <p>Police Scotland Non-Emergency: <strong>101</strong></p>
+                <!-- Visa & Immigration Section -->
+                <div class="support-card">
+                    <h2>🛂 Visa & Immigration Support</h2>
+                    <p>Essential visa information and immigration support for international students.</p>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <img src="/images/visa.png" alt="Visa">
+                            <a href="https://www.ukcisa.org.uk/Information--Advice" target="_blank">UKCISA Guidance</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/gov.png" alt="Government">
+                            <a href="https://www.gov.uk/student-visa" target="_blank">UK Student Visa Guide</a>
+                        </li>
+                        <li class="resource-item">
+                            <img src="/images/university.png" alt="University">
+                            <a href="https://www.gla.ac.uk/international/support/" target="_blank">University Visa Support</a>
+                        </li>
+                    </ul>
+                    <div class="visa-content">
+                        <div class="visa-info">
+                            <h3>Key Visa Information</h3>
+                            <ul class="visa-list">
+                                <li>Latest visa updates & policy changes</li>
+                                <li>Student visa extension guides</li>
+                                <li>Work rights during study</li>
+                                <li>Graduate route application</li>
+                                <li>Skilled Worker visa transition</li>
+                                <li>Local immigration support</li>
+                            </ul>
+                        </div>
+                        <div class="visa-tools">
+                            <h3>Support Tools</h3>
+                            <div class="tool-tags">
+                                <span class="tool-tag">Visa Calculator</span>
+                                <span class="tool-tag">Policy Updates</span>
+                                <span class="tool-tag">Document Checklist</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div style="text-align: center; margin-top: 30px;">
-                    <a href="/contact-support" class="contact-button">Need More Help? Contact Our Support Team</a>
+                <div class="emergency-box">
+                    <h3>🚨 Need immediate assistance?</h3>
+                    <p>Our support team is here to help you 24/7</p>
+                    <a href="mailto:uniway@support.co.uk" class="contact-button">Contact Our Support Team</a>
+                </div>
+            </div>
+
+            <!-- Healthcare Guide Section -->
+            <div class="support-section healthcare-guide">
+                <h2>⚕️ Healthcare Guide</h2>
+                
+                <!-- NHS Registration -->
+                <div class="info-card">
+                    <h3>NHS Registration</h3>
+                    <div class="steps-container">
+                        <div class="step">
+                            <span class="step-number">1</span>
+                            <h4>Find Your Local GP</h4>
+                            <p>Use the appropriate GP finder for your location:</p>
+                            <ul>
+                                <li><a href="https://www.nhs.uk/service-search/find-a-gp" target="_blank">England: NHS GP Finder</a></li>
+                                <li><a href="https://www.nhsinform.scot/care-support-and-rights/nhs-services/doctors/registering-with-a-gp-practice/" target="_blank">Scotland: NHS Inform GP Registration</a></li>
+                                <li><a href="https://www.nhs.wales/find-a-gp/" target="_blank">Wales: NHS Wales GP Finder</a></li>
+                                <li><a href="https://online.hscni.net/find-a-gp/" target="_blank">Northern Ireland: HSC GP Finder</a></li>
+                            </ul>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">2</span>
+                            <h4>Required Documents</h4>
+                            <ul>
+                                <li>Valid passport</li>
+                                <li>Student visa</li>
+                                <li>Proof of address</li>
+                                <li>University acceptance letter</li>
+                            </ul>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">3</span>
+                            <h4>Complete Registration</h4>
+                            <p>Visit the GP practice with your documents or complete their online registration process.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Services -->
+                <div class="info-card emergency-services">
+                    <h3>🚨 Emergency Services</h3>
+                    <div class="emergency-contacts">
+                        <div class="contact-item">
+                            <strong>Emergency Number:</strong>
+                            <span class="phone">999</span>
+                            <p>For life-threatening emergencies</p>
+                        </div>
+                        <div class="contact-item">
+                            <strong>Non-Emergency NHS:</strong>
+                            <span class="phone">111</span>
+                            <p>For medical advice when it's not an emergency</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Healthcare Services -->
+                <div class="info-card">
+                    <h3>Available Services</h3>
+                    <div class="services-grid">
+                        <div class="service-item">
+                            <h4>GP Services</h4>
+                            <ul>
+                                <li>General health concerns</li>
+                                <li>Prescriptions</li>
+                                <li>Vaccinations</li>
+                                <li>Health advice</li>
+                            </ul>
+                        </div>
+                        <div class="service-item">
+                            <h4>Mental Health</h4>
+                            <ul>
+                                <li>Counselling services</li>
+                                <li>Crisis support</li>
+                                <li>Student wellbeing</li>
+                                <li>Support groups</li>
+                            </ul>
+                        </div>
+                        <div class="service-item">
+                            <h4>Specialist Care</h4>
+                            <ul>
+                                <li>Hospital referrals</li>
+                                <li>Dental services</li>
+                                <li>Eye care</li>
+                                <li>Sexual health</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Useful Resources -->
+                <div class="info-card">
+                    <h3>Useful Resources</h3>
+                    <div class="resources-list">
+                        <a href="https://www.nhsinform.scot/" target="_blank" class="resource-link">
+                            <span>NHS Inform</span>
+                            <p>Comprehensive health information and self-help guides</p>
+                        </a>
+                        <a href="https://www.gla.ac.uk/myglasgow/health/" target="_blank" class="resource-link">
+                            <span>University Health Service</span>
+                            <p>Campus health services and support</p>
+                        </a>
+                        <a href="https://www.nhsinform.scot/care-support-and-rights/health-rights/access/healthcare-for-overseas-visitors" target="_blank" class="resource-link">
+                            <span>Healthcare for International Students</span>
+                            <p>Information about accessing healthcare as an international student</p>
+                        </a>
+                    </div>
                 </div>
             </div>
         </main>
@@ -430,6 +850,50 @@
                 localStorage.setItem(checkbox.id, e.target.checked);
             });
         });
+
+        // Location setup function
+        function setupLocation() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(async (position) => {
+                    const { latitude, longitude } = position.coords;
+                    
+                    try {
+                        // Get city and country from coordinates
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                        const data = await response.json();
+                        
+                        // Update user's location in the database
+                        const updateResponse = await fetch('/update-location', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                city: data.address.city || data.address.town || data.address.village,
+                                country: data.address.country,
+                                coordinates: {
+                                    latitude,
+                                    longitude
+                                }
+                            })
+                        });
+
+                        if (updateResponse.ok) {
+                            // Reload the page to show location-specific content
+                            window.location.reload();
+                        }
+                    } catch (error) {
+                        console.error('Error updating location:', error);
+                        alert('Error updating location. Please try again.');
+                    }
+                }, (error) => {
+                    console.error('Error getting location:', error);
+                    alert('Error getting location. Please make sure location services are enabled.');
+                });
+            } else {
+                alert('Geolocation is not supported by your browser.');
+            }
+        }
     </script>
 </body>
 </html> 
