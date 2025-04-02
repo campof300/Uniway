@@ -6,228 +6,392 @@
     <title>Roommate Finder | UniWay</title>
     <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/home.css">
-    <link rel="stylesheet" href="/roommate-finder.css">
+    <style>
+        .roommate-finder-container {
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .section-header h1 {
+            font-size: 28px;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        .filters-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .filter-group select {
+            padding: 8px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .roommate-profiles {
+            display: grid;
+            gap: 20px;
+        }
+
+        .roommate-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s ease;
+        }
+
+        .roommate-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .roommate-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .profile-picture {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .roommate-details h3 {
+            font-size: 18px;
+            color: #1f2937;
+            margin: 0 0 5px 0;
+        }
+
+        .university-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0e7ff;
+            color: #4f46e5;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .preferences {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .preference-tag {
+            padding: 4px 12px;
+            background: #f3f4f6;
+            color: #4b5563;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+        }
+
+        .action-btn.primary {
+            background: #6366f1;
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            border: 1px solid #6366f1;
+            color: #6366f1;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            color: #6b7280;
+        }
+
+        .create-profile-prompt {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .create-profile-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #6366f1;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .create-profile-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 <body>
     <div class="layout-container">
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="logo">UniWay</div>
-            <nav class="nav-links">
-                <a href="/home" class="nav-item">
-                    <img src="/images/Home.png" alt="Home">
-                    <span>Home</span>
-                </a>
-                <a href="/search" class="nav-item">
-                    <img src="/images/Search.png" alt="Search">
-                    <span>Search</span>
-                </a>
-                <a href="/explore" class="nav-item">
-                    <img src="/images/Explore.png" alt="Explore">
-                    <span>Explore</span>
-                </a>
-                <a href="/chat" class="nav-item">
-                    <img src="/images/Chat.png" alt="Chat">
-                    <span>Chat</span>
-                </a>
-                <a href="/add-post" class="nav-item">
-                    <img src="/images/addbutton.png" alt="Create">
-                    <span>Create</span>
-                </a>
-                <a href="/notifications" class="nav-item">
-                    <img src="/images/Notifications.png" alt="Notifications">
-                    <span>Notifications</span>
-                </a>
-                <a href="/support" class="nav-item">
-                    <img src="/images/support.png" alt="Support">
-                    <span>Support</span>
-                </a>
-                <a href="/profile" class="nav-item">
-                    <img src="/images/Myprofile.png" alt="Profile">
-                    <span>Profile</span>
-                </a>
-            </nav>
+            {{> navigation}}
+            <div class="sidebar-footer">
+                {{#if user}}
+                    <a href="/logout" class="nav-item">
+                        <img src="/images/logout.png" alt="Logout">
+                        <span>Logout</span>
+                    </a>
+                {{else}}
+                    <a href="/login" class="nav-item">
+                        <img src="/images/login.png" alt="Login">
+                        <span>Login</span>
+                    </a>
+                {{/if}}
+            </div>
         </div>
 
         <!-- Main Content -->
         <main class="main-content">
             <div class="roommate-finder-container">
-                <header class="finder-header">
+                <div class="section-header">
                     <h1>Find Your Perfect Roommate</h1>
-                    <div class="filter-actions">
-                        <button id="createProfileBtn" onclick="window.location.href='/create-roommate-profile'" class="action-btn">Create Profile</button>
-                        <button id="filterBtn" class="action-btn secondary">Filter Results</button>
-                    </div>
-                </header>
+                    <p>Browse through profiles and connect with potential roommates</p>
+                </div>
 
-                <!-- Filters Panel -->
-                <div id="filtersPanel" class="filters-panel" style="display: none;">
-                    <h2>Filter Roommates</h2>
-                    <form id="filterForm" class="filter-form">
+                <!-- Filters Section -->
+                <div class="filters-section">
+                    <h2>Filters</h2>
+                    <div class="filters-grid">
                         <div class="filter-group">
-                            <label>University</label>
-                            <select name="university">
-                                <option value="">Any University</option>
+                            <label for="university">University</label>
+                            <select id="university">
+                                <option value="">All Universities</option>
                                 <option value="glasgow">University of Glasgow</option>
                                 <option value="strathclyde">University of Strathclyde</option>
                                 <option value="caledonian">Glasgow Caledonian University</option>
-                                <option value="edinburgh">University of Edinburgh</option>
-                                <option value="heriot-watt">Heriot-Watt University</option>
                             </select>
                         </div>
                         <div class="filter-group">
-                            <label>Study Level</label>
-                            <select name="studyLevel">
-                                <option value="">Any Level</option>
-                                <option value="undergraduate">Undergraduate</option>
-                                <option value="postgraduate">Postgraduate</option>
-                                <option value="phd">PhD</option>
-                                <option value="exchange">Exchange Student</option>
+                            <label for="budget">Budget Range</label>
+                            <select id="budget">
+                                <option value="">Any Budget</option>
+                                <option value="300-400">£300-£400</option>
+                                <option value="400-500">£400-£500</option>
+                                <option value="500-600">£500-£600</option>
+                                <option value="600+">£600+</option>
                             </select>
                         </div>
                         <div class="filter-group">
-                            <label>Religion</label>
-                            <select name="religion">
-                                <option value="">Any Religion</option>
-                                <option value="islam">Islam</option>
-                                <option value="christianity">Christianity</option>
-                                <option value="hinduism">Hinduism</option>
-                                <option value="sikhism">Sikhism</option>
-                                <option value="buddhism">Buddhism</option>
-                                <option value="judaism">Judaism</option>
-                                <option value="other">Other Religion</option>
-                                <option value="non-religious">Non-Religious</option>
+                            <label for="moveIn">Move-in Date</label>
+                            <select id="moveIn">
+                                <option value="">Any Time</option>
+                                <option value="immediate">Immediate</option>
+                                <option value="next-month">Next Month</option>
+                                <option value="next-semester">Next Semester</option>
                             </select>
                         </div>
                         <div class="filter-group">
-                            <label>Budget Range</label>
-                            <div class="budget-range">
-                                <input type="number" name="minBudget" placeholder="Min £" min="0" step="50">
-                                <span>to</span>
-                                <input type="number" name="maxBudget" placeholder="Max £" min="0" step="50">
-                            </div>
+                            <label for="lifestyle">Lifestyle</label>
+                            <select id="lifestyle">
+                                <option value="">Any Lifestyle</option>
+                                <option value="early-bird">Early Bird</option>
+                                <option value="night-owl">Night Owl</option>
+                                <option value="non-smoker">Non-Smoker</option>
+                            </select>
                         </div>
-                        <div class="filter-group">
-                            <label>Move-in Date</label>
-                            <input type="date" name="moveInDate">
-                        </div>
-                        <div class="filter-actions">
-                            <button type="submit" class="apply-filters">Apply Filters</button>
-                            <button type="reset" class="reset-filters">Reset</button>
-                        </div>
-                    </form>
+                    </div>
                 </div>
 
                 <!-- Roommate Profiles -->
                 <div class="roommate-profiles">
-                    <div id="profilesContainer" class="profiles-grid">
-                        <!-- Profiles will be populated here -->
-                    </div>
+                    {{#if profiles}}
+                        {{#each profiles}}
+                            <div class="roommate-card">
+                                <div class="roommate-info">
+                                    <img src="{{profilePic}}" alt="{{name}}" class="profile-picture">
+                                    <div class="roommate-details">
+                                        <h3>{{name}}</h3>
+                                        <span class="university-tag">{{university}}</span>
+                                        <div class="details-grid">
+                                            <div class="detail-item">Student Type: {{studentType}}</div>
+                                            <div class="detail-item">Budget: {{budget}}/month</div>
+                                            <div class="detail-item">Move-in: {{moveIn}}</div>
+                                            <div class="detail-item">Gender: {{gender}}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="preferences">
+                                    {{#each preferences}}
+                                        <span class="preference-tag">{{this}}</span>
+                                    {{/each}}
+                                </div>
+                                <div class="action-buttons">
+                                    <button class="action-btn primary" onclick="contactRoommate('{{_id}}')">Contact</button>
+                                    <button class="action-btn secondary" onclick="sendFriendRequest('{{_id}}')">Send Friend Request</button>
+                                </div>
+                            </div>
+                        {{/each}}
+                    {{else}}
+                        <div class="no-results">
+                            <h3>No roommate profiles found</h3>
+                            <p>Be the first to create a profile!</p>
+                        </div>
+                        <div class="create-profile-prompt">
+                            <a href="/create-roommate-profile" class="create-profile-btn">Create Your Profile</a>
+                        </div>
+                    {{/if}}
                 </div>
             </div>
         </main>
     </div>
 
     <script>
-        // Get current user info
-        const user = {
-            username: "{{user.username}}",
-            name: "{{user.firstname}} {{user.lastname}}"
-        };
-
-        // Toggle filters panel
-        document.getElementById('filterBtn').addEventListener('click', function() {
-            const filtersPanel = document.getElementById('filtersPanel');
-            filtersPanel.style.display = filtersPanel.style.display === 'none' ? 'block' : 'none';
-        });
-
-        // Handle filter form submission
-        document.getElementById('filterForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const filters = Object.fromEntries(formData.entries());
-            
-            try {
-                const response = await fetch('/api/roommate-profiles?' + new URLSearchParams(filters));
-                if (response.ok) {
-                    const profiles = await response.json();
-                    displayProfiles(profiles);
-                } else {
-                    throw new Error('Failed to fetch profiles');
-                }
-            } catch (error) {
-                console.error('Error fetching profiles:', error);
-                alert('Error loading profiles. Please try again.');
-            }
-        });
-
-        // Function to display profiles
-        function displayProfiles(profiles) {
-            const container = document.getElementById('profilesContainer');
-            
-            if (!profiles || profiles.length === 0) {
-                container.innerHTML = `
-                    <div class="no-profiles">
-                        <h3>No Roommate Profiles Available</h3>
-                        <p>Be the first to create a roommate profile!</p>
-                        <a href="/create-roommate-profile" class="create-profile-link">Create Your Profile</a>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = profiles.map(profile => `
-                <div class="profile-card">
-                    <div class="profile-header">
-                        <h3>${profile.name}</h3>
-                        <span class="university-badge">${profile.university}</span>
-                    </div>
-                    <div class="profile-info">
-                        <p class="study-level">${profile.studyLevel} Student</p>
-                        <p class="location">📍 ${profile.city}${profile.preferredAreas.length ? ' - ' + profile.preferredAreas.join(', ') : ''}</p>
-                        <p class="budget">Budget: £${profile.budget}/month</p>
-                        <p class="move-in">Moving in: ${profile.moveInDate !== 'Not specified' ? new Date(profile.moveInDate).toLocaleDateString() : 'Not specified'}</p>
-                    </div>
-                    <div class="profile-preferences">
-                        <span class="preference-tag">${profile.cleanliness}</span>
-                        <span class="preference-tag">${profile.schedule}</span>
-                        <span class="preference-tag">${profile.smoking}</span>
-                    </div>
-                    <div class="profile-actions">
-                        <button onclick="contactRoommate('${profile.username}', '${profile.name}')" class="contact-btn">Contact</button>
-                    </div>
-                </div>
-            `).join('');
+        // Function to handle contacting a roommate
+        function contactRoommate(roommateId) {
+            // Implement the contact functionality
+            window.location.href = `/chat/${roommateId}`;
         }
 
-        // Load initial profiles
-        window.addEventListener('load', async () => {
-            try {
-                const response = await fetch('/api/roommate-profiles');
-                if (response.ok) {
-                    const profiles = await response.json();
-                    displayProfiles(profiles);
+        // Function to send friend request
+        function sendFriendRequest(userId) {
+            const button = event.target;
+            button.disabled = true;
+            button.textContent = 'Sending...';
+
+            fetch('/api/friend-request', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ userId: userId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.textContent = 'Request Sent';
+                    button.style.backgroundColor = '#9CA3AF';
+                    button.style.borderColor = '#9CA3AF';
                 } else {
-                    throw new Error('Failed to fetch profiles');
+                    button.disabled = false;
+                    button.textContent = 'Send Friend Request';
+                    alert(data.message || 'Failed to send friend request');
                 }
-            } catch (error) {
-                console.error('Error loading profiles:', error);
-                document.getElementById('profilesContainer').innerHTML = `
-                    <div class="error-message">
-                        <p>Error loading profiles. Please try again later.</p>
-                    </div>
-                `;
-            }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                button.disabled = false;
+                button.textContent = 'Send Friend Request';
+                alert('Failed to send friend request. Please try again.');
+            });
+        }
+
+        // Filter functionality
+        document.querySelectorAll('.filter-group select').forEach(select => {
+            select.addEventListener('change', applyFilters);
         });
 
-        // Contact roommate function
-        function contactRoommate(username, name) {
-            // Create email subject and body
-            const subject = `UniWay - Roommate Inquiry from ${user.username}`;
-            const body = `Hi ${name},\n\nI saw your roommate profile on UniWay and I'm interested in discussing potential roommate arrangements.\n\nBest regards,\n${user.username}`;
-            
-            // Open default email client
-            window.location.href = `mailto:${username}@student.gla.ac.uk?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        function applyFilters() {
+            const university = document.getElementById('university').value;
+            const budget = document.getElementById('budget').value;
+            const moveIn = document.getElementById('moveIn').value;
+            const lifestyle = document.getElementById('lifestyle').value;
+
+            // Get all roommate cards
+            const cards = document.querySelectorAll('.roommate-card');
+
+            cards.forEach(card => {
+                let show = true;
+
+                // Apply each filter
+                if (university && card.querySelector('.university-tag').textContent !== university) show = false;
+                if (budget) {
+                    const cardBudget = parseInt(card.querySelector('.detail-item:nth-child(2)').textContent.match(/\d+/)[0]);
+                    const [min, max] = budget.split('-').map(num => parseInt(num.replace('+', '')));
+                    if (max && (cardBudget < min || cardBudget > max)) show = false;
+                    if (!max && cardBudget < min) show = false;
+                }
+                if (moveIn && !card.querySelector('.detail-item:nth-child(3)').textContent.includes(moveIn)) show = false;
+                if (lifestyle && !card.querySelector('.preferences').textContent.includes(lifestyle)) show = false;
+
+                // Show/hide card
+                card.style.display = show ? 'block' : 'none';
+            });
         }
     </script>
 </body>

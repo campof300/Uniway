@@ -1,0 +1,36 @@
+<nav class="nav-links">
+    <a href="/home" class="nav-item {{#if isHome}}active{{/if}}">
+        <img src="/images/Home.png" alt="Home">
+        <span>Home</span>
+    </a>
+    <a href="/search" class="nav-item {{#if isSearch}}active{{/if}}">
+        <img src="/images/Search.png" alt="Search">
+        <span>Search</span>
+    </a>
+    <a href="/explore" class="nav-item {{#if isExplore}}active{{/if}}">
+        <img src="/images/Explore.png" alt="Explore">
+        <span>Explore</span>
+    </a>
+    <a href="/directchat" class="nav-item {{#if isChat}}active{{/if}}">
+        <img src="/images/Chat.png" alt="Messages">
+        <span>Messages</span>
+    </a>
+    <a href="/add-post" class="nav-item {{#if isAddPost}}active{{/if}}">
+        <img src="/images/addbutton.png" alt="Create">
+        <span>Create</span>
+    </a>
+    <a href="/notifications" class="nav-item {{#if isNotifications}}active{{/if}}">
+        <img src="/images/Notifications.png" alt="Notifications">
+        <span>Notifications</span>
+    </a>
+    <a href="/support" class="nav-item {{#if isSupport}}active{{/if}}">
+        <img src="/images/support.png" alt="Support">
+        <span>Support</span>
+    </a>
+    {{#if user}}
+        <a href="/profile" class="nav-item {{#if isProfile}}active{{/if}}">
+            <img src="/images/Myprofile.png" alt="Profile">
+            <span>My Profile</span>
+        </a>
+    {{/if}}
+</nav> 

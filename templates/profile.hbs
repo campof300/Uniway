@@ -12,44 +12,7 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="logo">UniWay</div>
-            
-            <nav class="nav-links">
-                <a href="/home" class="nav-item">
-                    <img src="/images/Home.png" alt="Home">
-                    <span>Home</span>
-                </a>
-                <a href="/search" class="nav-item">
-                    <img src="/images/Search.png" alt="Search">
-                    <span>Search</span>
-                </a>
-                <a href="/explore" class="nav-item">
-                    <img src="/images/Explore.png" alt="Explore">
-                    <span>Explore</span>
-                </a>
-                <a href="/chat" class="nav-item">
-                    <img src="/images/Chat.png" alt="Chat">
-                    <span>Chat</span>
-                </a>
-                <a href="/add-post" class="nav-item">
-                    <img src="/images/addbutton.png" alt="Create">
-                    <span>Create</span>
-                </a>
-                <a href="/notifications" class="nav-item">
-                    <img src="/images/Notifications.png" alt="Notifications">
-                    <span>Notifications</span>
-                </a>
-                <a href="/support" class="nav-item">
-                    <img src="/images/support.png" alt="Support">
-                    <span>Support</span>
-                </a>
-                {{#if user}}
-                    <a href="/profile" class="nav-item">
-                        <img src="/images/Myprofile.png" alt="Profile">
-                        <span>My Profile</span>
-                    </a>
-                {{/if}}
-            </nav>
-
+            {{> navigation}}
             <div class="sidebar-footer">
                 {{#if user}}
                     <a href="/logout" class="nav-item">

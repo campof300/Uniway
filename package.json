@@ -4,6 +4,7 @@
     "dev": "nodemon --no-deprecation src/index.js"
   },
   "dependencies": {
+    "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-session": "^1.18.1",
     "hbs": "^4.2.0",

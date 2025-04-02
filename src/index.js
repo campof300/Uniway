@@ -77,6 +77,20 @@ const activeRooms = new Map();
 // Store user locations
 const userLocations = new Map();
 
+// Direct Message Schema
+const directMessageSchema = new mongoose.Schema({
+    from: String,
+    to: String,
+    text: String,
+    date: { type: Date, default: Date.now },
+    read: { type: Boolean, default: false }
+});
+
+const DirectMessage = mongoose.model('DirectMessage', directMessageSchema);
+
+// Store active DM users
+const activeUsers = new Map();
+
 io.on("connection", function(socket){
     console.log("A user connected");
 
@@ -149,9 +163,50 @@ io.on("connection", function(socket){
         io.to(room).emit("chat", message);
     });
 
+    // Handle direct message connection
+    socket.on('join-dm', function(data) {
+        const { userId } = data;
+        activeUsers.set(userId, socket.id);
+        console.log(`User ${userId} connected to DM`);
+    });
+
+    // Handle sending direct messages
+    socket.on('send-dm', async function(message) {
+        try {
+            const newMessage = new DirectMessage({
+                from: message.from,
+                to: message.to,
+                text: message.text,
+                date: new Date(),
+                read: false
+            });
+            await newMessage.save();
+
+            // Send to recipient if online
+            const recipientUser = await UserCollection.findOne({ username: message.to });
+            if (recipientUser) {
+                const recipientSocketId = activeUsers.get(recipientUser._id.toString());
+                if (recipientSocketId) {
+                    io.to(recipientSocketId).emit('new-dm', newMessage);
+                }
+            }
+
+            // Send back to sender
+            socket.emit('message-sent', { success: true, message: newMessage });
+        } catch (error) {
+            console.error('Error sending DM:', error);
+            socket.emit('message-sent', { success: false, error: 'Failed to send message' });
+        }
+    });
+
     socket.on("disconnect", () => {
-        console.log("User disconnected");
-        // Could add cleanup here if needed
+        for (const [userId, socketId] of activeUsers.entries()) {
+            if (socketId === socket.id) {
+                activeUsers.delete(userId);
+                break;
+            }
+        }
+        console.log("User disconnected from DM");
     });
 });
 
@@ -161,7 +216,7 @@ function getRoomName(roomId) {
         'global': '🌍 Global Chat',
         'english': '🇬🇧 English Chat',
         'scottish': '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scottish Chat',
-        'french': '��🇷 French Chat'
+        'french': '🇷🇴 French Chat'
     };
     return names[roomId] || 'Chat Room';
 }
@@ -243,7 +298,19 @@ const isAuthenticated = (req, res, next) => {
 
 // Routes
 app.get("/", (req, res) => {
-    res.render("login");
+    if (req.session.user) {
+        res.redirect("/home");
+    } else {
+        res.redirect("/login");
+    }
+});
+
+app.get("/login", (req, res) => {
+    if (req.session.user) {
+        res.redirect("/home");
+    } else {
+        res.render("login");
+    }
 });
 
 app.get("/signup", (req, res) => {
@@ -349,7 +416,10 @@ app.get("/home", isAuthenticated, async (req, res) => {
 });
 
 app.get("/chat", isAuthenticated, (req, res) => {
-    res.render("chat", { user: req.session.user });
+    res.render("chat", { 
+        user: req.session.user,
+        isChatRoom: true // Add this to differentiate from direct chat
+    });
 });
 
 app.get("/explore", isAuthenticated, (req, res) => {
@@ -849,12 +919,58 @@ app.post("/handle-friend-request", isAuthenticated, async (req, res) => {
 });
 
 // Roommate finder routes
-app.get('/roommate-finder', (req, res) => {
-    res.render('roommate-finder', { user: req.session.user });
+app.get('/roommate-finder', isAuthenticated, async (req, res) => {
+    try {
+        // Fetch all roommate profiles except the current user's
+        const profiles = await RoommateCollection.find({
+            userId: { $ne: req.session.user._id }
+        }).populate({
+            path: 'userId',
+            model: UserCollection,
+            select: 'username firstname lastname profilePic'
+        }).lean();
+
+        // Format the profiles for display
+        const formattedProfiles = profiles.map(profile => ({
+            _id: profile.userId._id,
+            name: `${profile.userId.firstname} ${profile.userId.lastname}`,
+            profilePic: profile.userId.profilePic || '/images/default-avatar.png',
+            university: profile.university || 'Not specified',
+            studentType: profile.studyLevel || 'Not specified',
+            budget: profile.budget ? `£${profile.budget}` : 'Not specified',
+            moveIn: profile.moveInDate ? new Date(profile.moveInDate).toLocaleDateString() : 'Not specified',
+            gender: profile.gender || 'Not specified',
+            preferences: [
+                profile.cleanliness && `Cleanliness: ${profile.cleanliness}`,
+                profile.schedule && `Schedule: ${profile.schedule}`,
+                profile.smoking && `Smoking: ${profile.smoking}`,
+                ...(profile.dietary || [])
+            ].filter(Boolean)
+        }));
+
+        res.render('roommate-finder', { 
+            user: req.session.user,
+            profiles: formattedProfiles
+        });
+    } catch (error) {
+        console.error('Error fetching roommate profiles:', error);
+        res.render('roommate-finder', { 
+            user: req.session.user,
+            profiles: [],
+            error: 'Failed to load roommate profiles'
+        });
+    }
 });
 
-app.get('/create-roommate-profile', (req, res) => {
-    res.render('create-roommate-profile', { user: req.session.user });
+app.get('/create-roommate-profile', isAuthenticated, (req, res) => {
+    const user = req.session.user;
+    res.render('create-roommate-profile', { 
+        user: {
+            name: `${user.firstname} ${user.lastname}`,
+            email: user.email,
+            university: user.university
+        }
+    });
 });
 
 // Get roommate profiles
@@ -1387,6 +1503,204 @@ app.get('/api/visa-resources', async (req, res) => {
     } catch (error) {
         console.error("Error fetching visa resources:", error);
         res.status(500).json({ error: "Failed to fetch visa resources" });
+    }
+});
+
+// Direct Message Routes
+app.get("/directchat", isAuthenticated, (req, res) => {
+    res.render("directchat", { 
+        user: req.session.user,
+        isChat: true // This highlights the chat nav item
+    });
+});
+
+// Get user's friends
+app.get("/api/friends", isAuthenticated, async (req, res) => {
+    try {
+        const user = await UserCollection.findById(req.session.user._id)
+            .populate('friends', 'username profilePic');
+        res.json(user.friends);
+    } catch (error) {
+        console.error("Error fetching friends:", error);
+        res.status(500).json({ error: "Failed to fetch friends" });
+    }
+});
+
+// Get recent chats
+app.get("/api/recent-chats", isAuthenticated, async (req, res) => {
+    try {
+        const username = req.session.user.username;
+
+        // Get recent messages
+        const recentMessages = await DirectMessage.aggregate([
+            {
+                $match: {
+                    $or: [{ from: username }, { to: username }]
+                }
+            },
+            {
+                $sort: { date: -1 }
+            },
+            {
+                $group: {
+                    _id: {
+                        $cond: [
+                            { $eq: ["$from", username] },
+                            "$to",
+                            "$from"
+                        ]
+                    },
+                    lastMessage: { $first: "$text" },
+                    date: { $first: "$date" }
+                }
+            }
+        ]);
+
+        // Get user details for each chat
+        const chatPromises = recentMessages.map(async (chat) => {
+            const otherUser = await UserCollection.findOne(
+                { username: chat._id },
+                { username: 1, profilePic: 1 }
+            );
+            return {
+                username: otherUser.username,
+                profilePic: otherUser.profilePic,
+                lastMessage: chat.lastMessage,
+                date: chat.date
+            };
+        });
+
+        const chats = await Promise.all(chatPromises);
+        res.json(chats);
+    } catch (error) {
+        console.error("Error fetching recent chats:", error);
+        res.status(500).json({ error: "Failed to fetch recent chats" });
+    }
+});
+
+// Get chat history with a specific user
+app.get("/api/chat-history/:username", isAuthenticated, async (req, res) => {
+    try {
+        const currentUser = req.session.user.username;
+        const otherUser = req.params.username;
+
+        const messages = await DirectMessage.find({
+            $or: [
+                { from: currentUser, to: otherUser },
+                { from: otherUser, to: currentUser }
+            ]
+        })
+        .sort({ date: 1 })
+        .limit(50);  // Limit to last 50 messages
+
+        res.json(messages);
+    } catch (error) {
+        console.error("Error fetching chat history:", error);
+        res.status(500).json({ error: "Failed to fetch chat history" });
+    }
+});
+
+// Mark messages as read
+app.post("/api/mark-messages-read", isAuthenticated, async (req, res) => {
+    try {
+        const { fromUser } = req.body;
+        await DirectMessage.updateMany(
+            {
+                from: fromUser,
+                to: req.session.user.username,
+                read: false
+            },
+            {
+                $set: { read: true }
+            }
+        );
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error marking messages as read:", error);
+        res.status(500).json({ error: "Failed to mark messages as read" });
+    }
+});
+
+// Send a direct message
+app.post("/api/send-message", isAuthenticated, async (req, res) => {
+    try {
+        const { to, text } = req.body;
+        const from = req.session.user.username;
+
+        // Create new message
+        const message = new DirectMessage({
+            from,
+            to,
+            text,
+            date: new Date(),
+            read: false
+        });
+
+        await message.save();
+
+        // Emit to recipient if they're online
+        const recipientSocket = activeUsers.get(to);
+        if (recipientSocket) {
+            io.to(recipientSocket).emit('new_message', {
+                from,
+                text,
+                date: new Date()
+            });
+        }
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error sending message:", error);
+        res.status(500).json({ error: "Failed to send message" });
+    }
+});
+
+// Send friend request API endpoint
+app.post("/api/friend-request", isAuthenticated, async (req, res) => {
+    try {
+        const { userId } = req.body;
+        const senderId = req.session.user._id;
+
+        // Validate that the target user exists
+        const targetUser = await UserCollection.findById(userId);
+        if (!targetUser) {
+            return res.status(404).json({ 
+                success: false, 
+                message: "User not found" 
+            });
+        }
+
+        // Check if request already exists
+        if (targetUser.friendRequests.includes(senderId)) {
+            return res.json({ 
+                success: false, 
+                message: "Friend request already sent" 
+            });
+        }
+
+        // Check if they are already friends
+        if (targetUser.friends.includes(senderId)) {
+            return res.json({ 
+                success: false, 
+                message: "You are already friends with this user" 
+            });
+        }
+
+        // Add request to target user's friendRequests
+        await UserCollection.findByIdAndUpdate(userId, {
+            $addToSet: { friendRequests: senderId }
+        });
+
+        res.json({ 
+            success: true,
+            message: "Friend request sent successfully" 
+        });
+    } catch (error) {
+        console.error("Error sending friend request:", error);
+        res.status(500).json({ 
+            success: false, 
+            message: "Failed to send friend request" 
+        });
     }
 });
 

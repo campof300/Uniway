@@ -777,6 +777,18 @@
             transform: translateY(-1px);
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }   
+
+        /* Add new styles for career section */
+        .career-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Update category card styles */
+        .category-card.housing {
+            grid-column: span 2;
+        }
     </style>
 </head>
 <body>
@@ -784,44 +796,7 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="logo">UniWay</div>
-            
-            <nav class="nav-links">
-                <a href="/home" class="nav-item">
-                    <img src="/images/Home.png" alt="Home">
-                    <span>Home</span>
-                </a>
-                <a href="/search" class="nav-item">
-                    <img src="/images/Search.png" alt="Search">
-                    <span>Search</span>
-                </a>
-                <a href="/explore" class="nav-item">
-                    <img src="/images/Explore.png" alt="Explore">
-                    <span>Explore</span>
-                </a>
-                <a href="/chat" class="nav-item">
-                    <img src="/images/Chat.png" alt="Chat">
-                    <span>Chat</span>
-                </a>
-                <a href="/add-post" class="nav-item">
-                    <img src="/images/addbutton.png" alt="Create">
-                    <span>Create</span>
-                </a>
-                <a href="/notifications" class="nav-item">
-                    <img src="/images/Notifications.png" alt="Notifications">
-                    <span>Notifications</span>
-                </a>
-                <a href="/support" class="nav-item">
-                    <img src="/images/support.png" alt="Support">
-                    <span>Support</span>
-                </a>
-                {{#if user}}
-                    <a href="/profile" class="nav-item">
-                        <img src="/images/Myprofile.png" alt="Profile">
-                        <span>Profile</span>
-                    </a>
-                {{/if}}
-            </nav>
-
+            {{> navigation}}
             <div class="sidebar-footer">
                 {{#if user}}
                     <a href="/logout" class="nav-item">
@@ -834,14 +809,14 @@
                         <span>Login</span>
                     </a>
                 {{/if}}
-    </div>
+            </div>
         </div>
 
         <!-- Main Content -->
         <main class="main-content">
             <div class="explore-section">
                 <div class="latest-updates">
-                    <h2>📍 Latest Updates Near You</h2>
+                    <h2>Latest Updates Near You</h2>
                     <div id="location-prompt" class="location-prompt" style="display: block;">
                         <p>Enable location to see local updates</p>
                         <p class="subtitle">Get information about events and updates in your area</p>
@@ -855,18 +830,13 @@
                 <!-- Chat section -->
                 <div class="chat-section">
                     <h2>💬 Real-Time Chat</h2>
-                    <div class="chat-preview">
-                        <div class="chat-preview-content">
-                            <p>Connect with other students in real-time</p>
-                            <ul class="chat-features">
-                                <li>• Instant messaging</li>
-                                <li>• Group discussions</li>
-                                <li>• Cultural exchange</li>
-                                <li>• Study groups</li>
-                            </ul>
-                        </div>
-                        <a href="/chat" class="chat-button">Open Chat →</a>
-                    </div>
+                    <p>Connect with other students in real-time</p>
+                    <ul class="chat-features">
+                        <li>Instant messaging</li>
+                        <li>Group discussions</li>
+                        <li>Study groups</li>
+                    </ul>
+                    <a href="/chat" class="chat-button">Open Chat Room →</a>
                 </div>
 
                 <!-- Location Section -->
@@ -899,7 +869,7 @@
 
                 <div class="explore-grid">
                     <!-- Housing Hub -->
-                    <div class="category-card" id="housing">
+                    <div class="category-card housing">
                         <h2>Housing Hub 🏠</h2>
                         
                         <!-- Location-based Housing Info -->
@@ -938,19 +908,6 @@
                                         </div>
                                     </div>
                                 </a>
-
-                                <a href="https://www.gla.ac.uk/study/accommodation/privateaccommodation/areasofglasgow/" class="resource-item" target="_blank">
-                                    <div class="resource-icon">🗺️</div>
-                                    <div class="resource-content">
-                                        <h4>Glasgow Area Guides</h4>
-                                        <p>Popular student areas: West End, City Centre, Southside</p>
-                                        <div class="council-services">
-                                            <span class="service-tag">West End</span>
-                                            <span class="service-tag">City Centre</span>
-                                            <span class="service-tag">Southside</span>
-                                        </div>
-                                    </div>
-                                </a>
                             </div>
                         </div>
 
@@ -960,30 +917,7 @@
                             <p>Find compatible roommates based on preferences, lifestyle, and shared interests.</p>
                             <div class="roommate-actions">
                                 <button onclick="window.location.href='/create-roommate-profile'" class="action-btn">Create Profile</button>
-                                <button onclick="showRoommateProfiles()" class="action-btn secondary">Browse Profiles</button>
-                            </div>
-                            <div id="roommate-profiles" style="display: none;">
-                                <!-- Example Roommate Card -->
-                                <div class="roommate-card">
-                                    <div class="roommate-info">
-                                        <div class="roommate-details">
-                                            <div class="roommate-name">Alexa A.</div>
-                                            <div class="roommate-university">strathclyde</div>
-                                            <div>Not specified Student</div>
-                                            <div>Budget: £400/month</div>
-                                            <div>Moving in: Not specified</div>
-                                        </div>
-                                    </div>
-                                    <div class="roommate-preferences">
-                                        <span class="preference-tag">neat</span>
-                                        <span class="preference-tag">early-bird</span>
-                                        <span class="preference-tag">non-smoker</span>
-                                    </div>
-                                    <div class="roommate-buttons">
-                                        <button class="action-btn">Contact</button>
-                                        <button class="action-btn secondary" onclick="sendFriendRequest('{{userId}}')">Send Friend Request</button>
-                                    </div>
-                                </div>
+                                <button onclick="window.location.href='/roommate-finder'" class="action-btn secondary">Browse Profiles</button>
                             </div>
                         </div>
 
@@ -1008,44 +942,50 @@
                         </div>
                     </div>
 
-                    <!-- Career & Job Support -->
-                    <div class="category-card">
-                        <div class="category-icon">💼</div>
-                        <h3 class="category-title">Career & Job Support</h3>
-                        <p class="category-description">Access your university's career services and professional development resources.</p>
-                        <div class="resource-list">
-                            <div class="resource-item">
-                                <img src="/images/careers.png" alt="Careers">
-                                <a href="https://www.gla.ac.uk/students/careers/" target="_blank">University of Glasgow Careers Service</a>
-                            </div>
-                            <div class="resource-item">
-                                <img src="/images/careers.png" alt="Careers">
-                                <a href="https://www.strath.ac.uk/studywithus/careers/" target="_blank">University of Strathclyde Careers Service</a>
-                            </div>
-                            <div class="resource-item">
-                                <img src="/images/careers.png" alt="Careers">
-                                <a href="https://www.gcu.ac.uk/student/careers/" target="_blank">Glasgow Caledonian University Careers Service</a>
-                            </div>
-                            <div class="resource-item">
-                                <img src="/images/careers.png" alt="Careers">
-                                <a href="https://www.prospects.ac.uk/" target="_blank">Prospects - Graduate Careers</a>
+                    <!-- Career Section -->
+                    <div class="career-section">
+                        <!-- Career Support -->
+                        <div class="category-card">
+                            <div class="category-icon">💼</div>
+                            <h3 class="category-title">Career Support</h3>
+                            <p class="category-description">Access university career services and professional development resources.</p>
+                            <div class="resource-list">
+                                <div class="resource-item">
+                                    <a href="https://www.gla.ac.uk/students/careers/" target="_blank" style="color: #6366f1; text-decoration: none;">University of Glasgow Careers Service</a>
+                                </div>
+                                <div class="resource-item">
+                                    <a href="https://www.strath.ac.uk/studywithus/careers/" target="_blank" style="color: #6366f1; text-decoration: none;">University of Strathclyde Careers Service</a>
+                                </div>
                             </div>
                         </div>
-        </div>
 
-                    <!-- Daily Life -->
-                    <div class="category-card" onclick="location.href='/daily-life'">
-                        <div class="category-icon">🍳</div>
-                        <h3 class="category-title">Daily Life</h3>
-                        <p class="category-description">
-                            • Meal planning
-                            • Shopping guides
-                            • Transport tips
-                            • Student deals
-                        </p>
-        </div>
-        </div>
-        </div>
+                        <!-- Job Support -->
+                        <div class="category-card">
+                            <div class="category-icon">💻</div>
+                            <h3 class="category-title">Job Support</h3>
+                            <p class="category-description">Find job opportunities and internships.</p>
+                            <div class="resource-list">
+                                <div class="resource-item">
+                                    <a href="https://www.gcu.ac.uk/student/careers/" target="_blank" style="color: #6366f1; text-decoration: none;">Glasgow Caledonian University Careers Service</a>
+                                </div>
+                                <div class="resource-item">
+                                    <a href="https://www.prospects.ac.uk/" target="_blank" style="color: #6366f1; text-decoration: none;">Prospects - Graduate Careers</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daily Life -->
+                        <div class="category-card" onclick="location.href='/daily-life'">
+                            <div class="category-icon">🍳</div>
+                            <h3 class="category-title">Daily Life</h3>
+                            <p class="category-description">
+                                • Meal planning
+                                • Shopping guides
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 

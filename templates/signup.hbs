@@ -6,20 +6,217 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UniWay Signup</title>
     <link rel="stylesheet" href="/login.css">
+    <style>
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .input-box.error {
+            border-color: #dc2626;
+        }
+
+        .password-requirements {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .requirement.met {
+            color: #059669;
+        }
+
+        .requirement.unmet {
+            color: #dc2626;
+        }
+
+        .requirement::before {
+            content: "•";
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1rem;
+            color: #6b7280;
+        }
+
+        .login-link a {
+            color: #4B7BA2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+            color: #4B7BA2;
+        }
+
+        .login-link a:visited {
+            color: #4B7BA2;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <div class="logo">UniWay</div>
-        <form action="/signup" method="post">
-            <input type="text" class="input-box" name="username" placeholder="Enter Username">
-            <input type="text" class="input-box" name="firstname" placeholder="Enter Firstname">
-            <input type="text" class="input-box" name="lastname" placeholder="Enter Lastname">
-            <input type="text" class="input-box" name="email" placeholder="Enter Email">
-            <input type="password" class="input-box" name="password" placeholder="Enter Password">
-            <input type="password" class="input-box" name="password-repeat" placeholder="Confirm Password">
+        <form action="/signup" method="post" id="signupForm" onsubmit="return validateForm()">
+            <div class="input-group">
+                <input type="text" class="input-box" name="username" id="username" placeholder="Enter Username" required>
+                <div id="username-error" class="error-message"></div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" class="input-box" name="firstname" id="firstname" placeholder="Enter Firstname" required>
+                <div id="firstname-error" class="error-message"></div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" class="input-box" name="lastname" id="lastname" placeholder="Enter Lastname" required>
+                <div id="lastname-error" class="error-message"></div>
+            </div>
+
+            <div class="input-group">
+                <input type="email" class="input-box" name="email" id="email" placeholder="Enter Email" required>
+                <div id="email-error" class="error-message"></div>
+            </div>
+
+            <div class="input-group">
+                <input type="password" class="input-box" name="password" id="password" placeholder="Enter Password" required>
+                <div class="password-requirements">
+                    <div id="length-req" class="requirement">At least 8 characters</div>
+                    <div id="number-req" class="requirement">Contains a number</div>
+                    <div id="letter-req" class="requirement">Contains a letter</div>
+                </div>
+                <div id="password-error" class="error-message"></div>
+            </div>
+
+            <div class="input-group">
+                <input type="password" class="input-box" name="password-repeat" id="password-repeat" placeholder="Confirm Password" required>
+                <div id="password-match-error" class="error-message"></div>
+            </div>
+
             <input type="submit" class="signup-btn" value="Sign Up">
             <p>By creating an account you agree to our <a href="#" class="terms-link">Terms & Privacy</a>.</p>
+            <p class="login-link">Already have an account? <a href="/login">Login here</a></p>
         </form>
     </div>
+
+    <script>
+        const form = document.getElementById('signupForm');
+        const password = document.getElementById('password');
+        const passwordRepeat = document.getElementById('password-repeat');
+        const email = document.getElementById('email');
+
+        // Password requirements elements
+        const lengthReq = document.getElementById('length-req');
+        const numberReq = document.getElementById('number-req');
+        const letterReq = document.getElementById('letter-req');
+
+        // Real-time password validation
+        password.addEventListener('input', validatePassword);
+        passwordRepeat.addEventListener('input', validatePasswordMatch);
+        email.addEventListener('input', validateEmail);
+
+        function validatePassword() {
+            const value = password.value;
+            
+            // Check length
+            if (value.length >= 8) {
+                lengthReq.classList.add('met');
+                lengthReq.classList.remove('unmet');
+            } else {
+                lengthReq.classList.add('unmet');
+                lengthReq.classList.remove('met');
+            }
+
+            // Check for number
+            if (/\d/.test(value)) {
+                numberReq.classList.add('met');
+                numberReq.classList.remove('unmet');
+            } else {
+                numberReq.classList.add('unmet');
+                numberReq.classList.remove('met');
+            }
+
+            // Check for letter
+            if (/[a-zA-Z]/.test(value)) {
+                letterReq.classList.add('met');
+                letterReq.classList.remove('unmet');
+            } else {
+                letterReq.classList.add('unmet');
+                letterReq.classList.remove('met');
+            }
+        }
+
+        function validatePasswordMatch() {
+            const error = document.getElementById('password-match-error');
+            if (password.value !== passwordRepeat.value) {
+                error.textContent = 'Passwords do not match';
+                error.style.display = 'block';
+                passwordRepeat.classList.add('error');
+                return false;
+            } else {
+                error.style.display = 'none';
+                passwordRepeat.classList.remove('error');
+                return true;
+            }
+        }
+
+        function validateEmail() {
+            const error = document.getElementById('email-error');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailRegex.test(email.value)) {
+                error.textContent = 'Please enter a valid email address';
+                error.style.display = 'block';
+                email.classList.add('error');
+                return false;
+            } else {
+                error.style.display = 'none';
+                email.classList.remove('error');
+                return true;
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+
+            // Validate password requirements
+            const value = password.value;
+            if (value.length < 8 || !/\d/.test(value) || !/[a-zA-Z]/.test(value)) {
+                const error = document.getElementById('password-error');
+                error.textContent = 'Password does not meet requirements';
+                error.style.display = 'block';
+                password.classList.add('error');
+                isValid = false;
+            }
+
+            // Validate password match
+            if (!validatePasswordMatch()) {
+                isValid = false;
+            }
+
+            // Validate email
+            if (!validateEmail()) {
+                isValid = false;
+            }
+
+            return isValid;
+        }
+    </script>
 </body>
 </html>

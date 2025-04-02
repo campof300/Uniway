@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Messages | UniWay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/home.css">
+    <style>
+        .direct-chat-container {
+            display: flex;
+            height: calc(100vh - 20px);
+            background: white;
+            border-radius: 15px;
+            margin: 10px;
+            overflow: hidden;
+        }
+
+        .chat-sidebar {
+            width: 350px;
+            border-right: 1px solid #dbdbdb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #dbdbdb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .new-message-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .chat-search {
+            padding: 12px;
+            border-bottom: 1px solid #dbdbdb;
+        }
+
+        .chat-search input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            background: #efefef;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-item:hover {
+            background: #fafafa;
+        }
+
+        .chat-item.active {
+            background: #efefef;
+        }
+
+        .chat-item-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .chat-item-content {
+            flex: 1;
+        }
+
+        .chat-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chat-item-message {
+            color: #8e8e8e;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-main-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #dbdbdb;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-main-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .chat-main-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 60%;
+            padding: 12px 16px;
+            border-radius: 22px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background: #efefef;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: #0095f6;
+            color: white;
+        }
+
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid #dbdbdb;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #dbdbdb;
+            border-radius: 22px;
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            background: none;
+            border: none;
+            color: #0095f6;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 16px;
+        }
+
+        .chat-input button:disabled {
+            color: #8e8e8e;
+            cursor: default;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #8e8e8e;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .empty-state img {
+            width: 96px;
+            height: 96px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            font-weight: 300;
+            margin: 0 0 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Friends List Modal Styles */
+        .friends-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .friends-modal-content {
+            background: white;
+            width: 400px;
+            max-height: 80vh;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .friends-modal-header {
+            padding: 16px;
+            border-bottom: 1px solid #dbdbdb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .friends-modal-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .friends-modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .friends-list {
+            max-height: calc(80vh - 60px);
+            overflow-y: auto;
+        }
+
+        .friend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .friend-item:hover {
+            background: #fafafa;
+        }
+
+        .friend-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .friend-name {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">UniWay</div>
+            
+            <nav class="nav-links">
+                <a href="/home" class="nav-item">
+                    <img src="/images/Home.png" alt="Home">
+                    <span>Home</span>
+                </a>
+                <a href="/search" class="nav-item">
+                    <img src="/images/Search.png" alt="Search">
+                    <span>Search</span>
+                </a>
+                <a href="/explore" class="nav-item">
+                    <img src="/images/Explore.png" alt="Explore">
+                    <span>Explore</span>
+                </a>
+                <a href="/directchat" class="nav-item active">
+                    <img src="/images/Chat.png" alt="Messages">
+                    <span>Messages</span>
+                </a>
+                <a href="/add-post" class="nav-item">
+                    <img src="/images/addbutton.png" alt="Create">
+                    <span>Create</span>
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <img src="/images/Notifications.png" alt="Notifications">
+                    <span>Notifications</span>
+                </a>
+                <a href="/support" class="nav-item">
+                    <img src="/images/support.png" alt="Support">
+                    <span>Support</span>
+                </a>
+                {{#if user}}
+                    <a href="/profile" class="nav-item">
+                        <img src="/images/Myprofile.png" alt="Profile">
+                        <span>My Profile</span>
+                    </a>
+                {{/if}}
+            </nav>
+
+            <div class="sidebar-footer">
+                {{#if user}}
+                    <a href="/logout" class="nav-item">
+                        <img src="/images/logout.png" alt="Logout">
+                        <span>Logout</span>
+                    </a>
+                {{else}}
+                    <a href="/login" class="nav-item">
+                        <img src="/images/login.png" alt="Login">
+                        <span>Login</span>
+                    </a>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="direct-chat-container">
+                <!-- Chat Sidebar -->
+                <div class="chat-sidebar">
+                    <div class="chat-header">
+                        <h2>Messages</h2>
+                        <button class="new-message-btn" onclick="showFriendsList()">✏️</button>
+                    </div>
+                    <div class="chat-search">
+                        <input type="text" placeholder="Search messages..." onkeyup="searchChats(this.value)">
+                    </div>
+                    <div class="chat-list" id="chatList">
+                        <!-- Chat list items will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Chat Main Area -->
+                <div class="chat-main" id="chatMain">
+                    <!-- Empty state when no chat is selected -->
+                    <div class="empty-state">
+                        <h3>Your Messages</h3>
+                        <p>Send private messages to a friend</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Friends List Modal -->
+    <div class="friends-modal" id="friendsModal">
+        <div class="friends-modal-content">
+            <div class="friends-modal-header">
+                <h3>New Message</h3>
+                <button class="friends-modal-close" onclick="closeFriendsList()">×</button>
+            </div>
+            <div class="friends-list" id="friendsList">
+                <!-- Friends will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const currentUser = {
+            username: "{{user.username}}",
+            id: "{{user._id}}"
+        };
+        let activeChat = null;
+
+        // Connect to Socket.IO
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            socket.emit('join-dm', { userId: currentUser.id });
+        });
+
+        // Listen for new messages
+        socket.on('new-dm', (message) => {
+            if (activeChat && (message.from === activeChat || message.to === activeChat)) {
+                appendMessage(message);
+                updateChatList();
+            }
+        });
+
+        // Function to show friends list modal
+        function showFriendsList() {
+            fetch('/api/friends')
+                .then(response => response.json())
+                .then(friends => {
+                    const friendsList = document.getElementById('friendsList');
+                    friendsList.innerHTML = '';
+                    
+                    friends.forEach(friend => {
+                        const friendItem = document.createElement('div');
+                        friendItem.className = 'friend-item';
+                        friendItem.onclick = () => startChat(friend.username);
+                        
+                        friendItem.innerHTML = `
+                            <img src="${friend.profilePic || '/images/default-avatar.png'}" alt="${friend.username}" class="friend-avatar">
+                            <span class="friend-name">${friend.username}</span>
+                        `;
+                        
+                        friendsList.appendChild(friendItem);
+                    });
+                    
+                    document.getElementById('friendsModal').style.display = 'flex';
+                })
+                .catch(error => {
+                    console.error('Error fetching friends:', error);
+                    alert('Failed to load friends list');
+                });
+        }
+
+        // Function to close friends list modal
+        function closeFriendsList() {
+            document.getElementById('friendsModal').style.display = 'none';
+        }
+
+        // Function to start a chat with a friend
+        function startChat(username) {
+            closeFriendsList();
+            activeChat = username;
+            
+            // Load chat history
+            fetch(`/api/chat-history/${username}`)
+                .then(response => response.json())
+                .then(messages => {
+                    const chatMain = document.getElementById('chatMain');
+                    chatMain.innerHTML = `
+                        <div class="chat-main-header">
+                            <img src="/images/default-avatar.png" alt="${username}">
+                            <h3>${username}</h3>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            ${messages.map(msg => `
+                                <div class="message ${msg.from === currentUser.username ? 'sent' : 'received'}">
+                                    ${msg.text}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" placeholder="Message..." id="messageInput" onkeypress="handleKeyPress(event)">
+                            <button onclick="sendMessage()">Send</button>
+                        </div>
+                    `;
+                    
+                    // Scroll to bottom of messages
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                })
+                .catch(error => {
+                    console.error('Error loading chat:', error);
+                    alert('Failed to load chat history');
+                });
+        }
+
+        // Function to send a message
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !activeChat) return;
+            
+            const message = {
+                from: currentUser.username,
+                to: activeChat,
+                text: text
+            };
+
+            socket.emit('send-dm', message);
+            input.value = '';
+        }
+
+        // Handle message sent confirmation
+        socket.on('message-sent', (response) => {
+            if (response.success) {
+                appendMessage(response.message);
+                updateChatList();
+            } else {
+                alert('Failed to send message');
+            }
+        });
+
+        // Function to append message to chat
+        function appendMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.from === currentUser.username ? 'sent' : 'received'}`;
+            messageDiv.textContent = message.text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Handle enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Update chat list
+        function updateChatList() {
+            fetch('/api/recent-chats')
+                .then(response => response.json())
+                .then(chats => {
+                    const chatList = document.getElementById('chatList');
+                    chatList.innerHTML = '';
+                    
+                    chats.forEach(chat => {
+                        const chatItem = document.createElement('div');
+                        chatItem.className = `chat-item${activeChat === chat.username ? ' active' : ''}`;
+                        chatItem.onclick = () => startChat(chat.username);
+                        
+                        chatItem.innerHTML = `
+                            <img src="${chat.profilePic || '/images/default-avatar.png'}" alt="${chat.username}" class="chat-item-avatar">
+                            <div class="chat-item-content">
+                                <div class="chat-item-name">${chat.username}</div>
+                                <div class="chat-item-message">${chat.lastMessage || 'No messages yet'}</div>
+                            </div>
+                        `;
+                        
+                        chatList.appendChild(chatItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error updating chat list:', error);
+                });
+        }
+
+        // Initialize chat list on page load
+        document.addEventListener('DOMContentLoaded', updateChatList);
+    </script>
+</body>
+</html> 

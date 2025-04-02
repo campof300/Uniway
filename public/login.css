@@ -7,7 +7,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
 }
 
 /* Container */
@@ -15,10 +15,11 @@ body {
     width: 90%;
     max-width: 400px;
     background: white;
-    padding: 20px;
+    padding: 40px 20px;
     border-radius: 10px;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
     text-align: center;
+    margin: 20px;
 }
 
 /* Logo */
@@ -26,7 +27,8 @@ body {
     font-size: 32px;
     font-weight: bold;
     color: black;
-    margin-bottom: 20px;
+    margin: 0 0 30px 0;
+    padding-top: 10px;
 }
 
 /* Input Fields */
@@ -68,8 +70,29 @@ body {
     font-weight: bold;
 }
 
+.register-link:visited, .login-link:visited {
+    color: #4B7BA2;
+}
+
 .register-link:hover, .login-link:hover {
     text-decoration: underline;
+    color: #4B7BA2;
+}
+
+/* Terms & Privacy Links */
+.terms-link {
+    color: #4B7BA2;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.terms-link:visited {
+    color: #4B7BA2;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+    color: #4B7BA2;
 }
 
 /* Responsive Design */

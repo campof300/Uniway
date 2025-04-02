@@ -58,7 +58,7 @@
             <div class="daily-life-container">
                 <div class="section-header">
                     <h1>Daily Life</h1>
-                    <p>Your daily companion for university life</p>
+                    <p>Your meal planning and shopping companion</p>
                 </div>
 
                 <!-- Food Suggestions Section -->
@@ -80,17 +80,11 @@
                             <h3>🍝 Dinner</h3>
                             <div class="food-items" id="dinnerSuggestions"></div>
                         </div>
-                        <div class="food-category">
-                            <h3>🍪 Snacks</h3>
-                            <div class="food-items" id="snackSuggestions"></div>
-                        </div>
                     </div>
                     <button id="refreshSuggestions" class="refresh-suggestions">
                         Get New Suggestions
                     </button>
                 </div>
-
-                <!-- Other Daily Life Sections can be added here -->
             </div>
         </main>
     </div>
@@ -192,35 +186,6 @@
                     dietary: ["gluten-free", "dairy-free"],
                     ingredients: ["salmon", "lemon", "herbs"],
                     prepTime: "20 mins"
-                }
-            ],
-            snacks: [
-                { 
-                    name: "Energy Balls",
-                    description: "Perfect study snack",
-                    price: "£1-2",
-                    recipe: "Blend dates, nuts, and cocoa powder",
-                    dietary: ["vegan", "gluten-free", "dairy-free"],
-                    ingredients: ["dates", "nuts", "cocoa powder"],
-                    prepTime: "10 mins"
-                },
-                { 
-                    name: "Greek Yogurt Parfait",
-                    description: "Protein-rich snack",
-                    price: "£2-3",
-                    recipe: "Layer Greek yogurt with honey and berries",
-                    dietary: ["vegetarian", "gluten-free"],
-                    ingredients: ["Greek yogurt", "honey", "berries"],
-                    prepTime: "5 mins"
-                },
-                { 
-                    name: "Hummus & Veggies",
-                    description: "Healthy and filling",
-                    price: "£2-3",
-                    recipe: "Serve hummus with cut vegetables",
-                    dietary: ["vegan", "gluten-free", "dairy-free"],
-                    ingredients: ["hummus", "vegetables"],
-                    prepTime: "5 mins"
                 }
             ]
         };
@@ -477,7 +442,7 @@
             const selectedDiets = Array.from(document.querySelectorAll('.dietary-checkbox:checked'))
                 .map(checkbox => checkbox.value);
 
-            const categories = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            const categories = ['breakfast', 'lunch', 'dinner'];
             categories.forEach(category => {
                 const container = document.getElementById(`${category}Suggestions`);
                 const eligibleMeals = getEligibleMealsWithWeights(category, selectedDiets);
@@ -643,6 +608,90 @@
             padding: 1rem;
             background: #fee;
             border-radius: 4px;
+        }
+
+        /* Food category styles */
+        .food-category {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .food-category h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .food-items {
+            min-height: 100px;
+        }
+
+        .food-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .food-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .food-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .food-price {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .food-description {
+            color: #666;
+            margin: 0 0 10px 0;
+        }
+
+        .dietary-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .dietary-tag {
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .recipe-info {
+            color: #495057;
+            font-size: 0.95rem;
+        }
+
+        .recipe-info p {
+            margin: 5px 0;
+        }
+
+        /* No suggestions message */
+        .no-suggestions {
+            color: #666;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-style: italic;
         }
     </style>
 </body>

@@ -61,7 +61,13 @@
                         <h2>Basic Information</h2>
                         <div class="form-group">
                             <label for="name">Full Name</label>
-                            <input type="text" id="name" name="name" required>
+                            <input type="text" id="name" name="name" value="{{user.name}}" readonly required>
+                            <small>Name is automatically filled from your profile</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" value="{{user.email}}" readonly required>
+                            <small>Email is automatically filled from your profile</small>
                         </div>
                         <div class="form-group">
                             <label for="age">Age</label>
@@ -75,11 +81,11 @@
                             <label for="university">University</label>
                             <select id="university" name="university" required>
                                 <option value="">Select university</option>
-                                <option value="glasgow">University of Glasgow</option>
-                                <option value="strathclyde">University of Strathclyde</option>
-                                <option value="caledonian">Glasgow Caledonian University</option>
-                                <option value="edinburgh">University of Edinburgh</option>
-                                <option value="heriot-watt">Heriot-Watt University</option>
+                                <option value="glasgow" {{#if (eq user.university "glasgow")}}selected{{/if}}>University of Glasgow</option>
+                                <option value="strathclyde" {{#if (eq user.university "strathclyde")}}selected{{/if}}>University of Strathclyde</option>
+                                <option value="caledonian" {{#if (eq user.university "caledonian")}}selected{{/if}}>Glasgow Caledonian University</option>
+                                <option value="edinburgh" {{#if (eq user.university "edinburgh")}}selected{{/if}}>University of Edinburgh</option>
+                                <option value="heriot-watt" {{#if (eq user.university "heriot-watt")}}selected{{/if}}>Heriot-Watt University</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -459,50 +465,70 @@
             }
         });
 
-        // Handle form submission
-        document.getElementById('roommateProfileForm').addEventListener('submit', async (e) => {
+        // Form validation
+        document.getElementById('roommateProfileForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
-            const formData = new FormData(e.target);
-            const profileData = Object.fromEntries(formData.entries());
+            // Basic validation
+            const requiredFields = ['age', 'nationality', 'university', 'study-level', 'gender'];
+            let isValid = true;
+            let firstInvalidField = null;
 
-            // Log the data being sent
-            console.log('Submitting profile data:', profileData);
+            requiredFields.forEach(field => {
+                const input = document.getElementById(field);
+                if (!input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('invalid');
+                    if (!firstInvalidField) firstInvalidField = input;
+                } else {
+                    input.classList.remove('invalid');
+                }
+            });
 
+            if (!isValid) {
+                firstInvalidField.focus();
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Submit form
             try {
-                // Show loading state
-                const submitBtn = e.target.querySelector('.submit-btn');
-                submitBtn.textContent = 'Creating Profile...';
-                submitBtn.disabled = true;
-
-                const response = await fetch('/create-roommate-profile', {  // Updated endpoint
+                const formData = new FormData(this);
+                const response = await fetch('/create-roommate-profile', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(profileData)
+                    body: formData
                 });
 
-                if (response.ok) {
-                    const result = await response.json();
-                    console.log('Profile created successfully:', result);
-                    alert('Profile created successfully! Redirecting to roommate finder...');
+                const result = await response.json();
+                if (result.success) {
                     window.location.href = '/roommate-finder';
                 } else {
-                    const errorData = await response.json().catch(() => ({}));
-                    console.error('Server response:', errorData);
-                    throw new Error(errorData.message || 'Failed to create profile');
+                    alert('Failed to create profile. Please try again.');
                 }
             } catch (error) {
-                console.error('Error creating profile:', error);
-                alert(`Error creating profile: ${error.message || 'Please try again'}`);
-            } finally {
-                // Reset button state
-                const submitBtn = e.target.querySelector('.submit-btn');
-                submitBtn.textContent = 'Create Profile';
-                submitBtn.disabled = false;
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
             }
         });
+
+        // Add styles for invalid fields
+        const style = document.createElement('style');
+        style.textContent = `
+            .invalid {
+                border-color: #ff4444 !important;
+                background-color: #fff8f8;
+            }
+            .invalid:focus {
+                box-shadow: 0 0 0 2px rgba(255, 68, 68, 0.2) !important;
+            }
+            .form-group small {
+                color: #666;
+                font-size: 12px;
+                margin-top: 4px;
+                display: block;
+            }
+        `;
+        document.head.appendChild(style);
     </script>
 
     <style>
