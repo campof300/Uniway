@@ -1,5 +1,18 @@
 const mongoose = require("mongoose");
 
+// Add connection logging
+mongoose.connection.on('connected', () => {
+    console.log('MongoDB connected successfully');
+});
+
+mongoose.connection.on('error', (err) => {
+    console.error('MongoDB connection error:', err);
+});
+
+mongoose.connection.on('disconnected', () => {
+    console.log('MongoDB disconnected');
+});
+
 mongoose.connect("mongodb://localhost:27017/LoginSignUpDB")
     .then(() => console.log("✅ MongoDB Connected"))
     .catch((error) => console.error("❌ MongoDB Connection Failed:", error));
@@ -28,16 +41,26 @@ const RoommateProfileSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "LogInCollection1", required: true },
     username: { type: String, required: true },
     name: String,
+    email: String,
+    age: Number,
+    nationality: String,
     university: String,
-    studyLevel: String,
-    city: String,
-    preferredAreas: [String],
-    budget: Number,
-    moveInDate: Date,
+    'study-level': String,
+    gender: String,
+    religion: String,
+    'religious-preference': String,
+    dietary: [String],
+    languages: String,
     cleanliness: String,
     schedule: String,
     smoking: String,
-    religion: String,
+    budget: Number,
+    'move-in-date': Date,
+    duration: String,
+    bio: String,
+    interests: String,
+    'contact-method': String,
+    'contact-info': String,
     profilePic: String,
     createdAt: { type: Date, default: Date.now }
 });

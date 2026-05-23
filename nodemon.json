@@ -1,5 +1,7 @@
 {
     "execMap": {
         "js": "node --no-deprecation"
-    }
+    },
+    "watch": ["src/*", "templates/*", "public/*"],
+    "ext": ".js,.json,.hbs,.css"
 } 

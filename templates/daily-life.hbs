@@ -320,43 +320,50 @@
                 }
 
                 navigator.geolocation.getCurrentPosition(
-                    position => resolve(position.coords),
-                    error => reject(error)
+                    position => {
+                        const coords = position.coords;
+                        // Update the UI to show location is enabled
+                        document.getElementById('location-prompt').style.display = 'none';
+                        document.getElementById('updates-container').style.display = 'block';
+                        resolve(coords);
+                    },
+                    error => {
+                        console.error('Error getting location:', error);
+                        document.getElementById('location-prompt').style.display = 'block';
+                        document.getElementById('updates-container').style.display = 'none';
+                        reject(error);
+                    }
                 );
             });
         }
 
         // Function to find nearby supermarkets
         async function findNearbySupermarkets(latitude, longitude) {
-            try {
-                const response = await fetch(`/api/nearby-supermarkets?lat=${latitude}&lng=${longitude}`);
-                return await response.json();
-            } catch (error) {
-                console.error('Error finding nearby supermarkets:', error);
-                return [];
-            }
+            // Return mock data instead of making API call
+            return [
+                { name: "Tesco", distance: "0.5 miles" },
+                { name: "ASDA", distance: "1.2 miles" },
+                { name: "Sainsbury's", distance: "0.8 miles" },
+                { name: "Aldi", distance: "1.5 miles" },
+                { name: "Lidl", distance: "1.0 miles" }
+            ];
         }
 
         // Function to compare prices
         async function comparePrices(ingredients) {
             try {
-                const coords = await getUserLocation();
-                const nearbySupermarkets = await findNearbySupermarkets(coords.latitude, coords.longitude);
-
-                // Simulate price comparison (replace with actual API calls)
-                const comparison = await Promise.all(ingredients.map(async ingredient => {
+                const nearbySupermarkets = await findNearbySupermarkets();
+                const comparison = ingredients.map(ingredient => {
                     const prices = nearbySupermarkets.map(store => ({
                         store: store.name,
-                        price: (Math.random() * 3 + 0.5).toFixed(2), // Simulate prices between £0.50 and £3.50
-                        inStock: Math.random() > 0.1 // 90% chance of being in stock
+                        price: (Math.random() * 3 + 0.5).toFixed(2),
+                        inStock: Math.random() > 0.1
                     }));
-
                     return {
                         ingredient,
                         prices: prices.sort((a, b) => parseFloat(a.price) - parseFloat(b.price))
                     };
-                }));
-
+                });
                 return comparison;
             } catch (error) {
                 console.error('Error in comparePrices:', error);
@@ -517,6 +524,22 @@
 
             // Refresh suggestions button
             document.getElementById('refreshSuggestions').addEventListener('click', getRandomSuggestions);
+
+            // Check if location is already enabled
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    () => {
+                        // Location is already enabled
+                        document.getElementById('location-prompt').style.display = 'none';
+                        document.getElementById('updates-container').style.display = 'block';
+                    },
+                    () => {
+                        // Location is not enabled
+                        document.getElementById('location-prompt').style.display = 'block';
+                        document.getElementById('updates-container').style.display = 'none';
+                    }
+                );
+            }
         });
     </script>
 

@@ -203,6 +203,48 @@
             background: #4f46e5;
             transform: translateY(-1px);
         }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        #contactEmail {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 5px;
+            word-break: break-all;
+        }
     </style>
 </head>
 <body>
@@ -216,12 +258,12 @@
                     <a href="/logout" class="nav-item">
                         <img src="/images/logout.png" alt="Logout">
                         <span>Logout</span>
-                    </a>
+                </a>
                 {{else}}
                     <a href="/login" class="nav-item">
                         <img src="/images/login.png" alt="Login">
                         <span>Login</span>
-                    </a>
+                </a>
                 {{/if}}
             </div>
         </div>
@@ -232,7 +274,7 @@
                 <div class="section-header">
                     <h1>Find Your Perfect Roommate</h1>
                     <p>Browse through profiles and connect with potential roommates</p>
-                </div>
+                    </div>
 
                 <!-- Filters Section -->
                 <div class="filters-section">
@@ -275,7 +317,21 @@
                                 <option value="non-smoker">Non-Smoker</option>
                             </select>
                         </div>
-                    </div>
+                        <div class="filter-group">
+                            <label for="religion">Religion</label>
+                            <select id="religion">
+                                <option value="">Any Religion</option>
+                                <option value="christianity">Christianity</option>
+                                <option value="islam">Islam</option>
+                                <option value="hinduism">Hinduism</option>
+                                <option value="buddhism">Buddhism</option>
+                                <option value="sikhism">Sikhism</option>
+                                <option value="judaism">Judaism</option>
+                                <option value="other">Other</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+                        </div>
                 </div>
 
                 <!-- Roommate Profiles -->
@@ -293,6 +349,7 @@
                                             <div class="detail-item">Budget: {{budget}}/month</div>
                                             <div class="detail-item">Move-in: {{moveIn}}</div>
                                             <div class="detail-item">Gender: {{gender}}</div>
+                                            <div class="detail-item">Religion: {{religion}}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -302,7 +359,7 @@
                                     {{/each}}
                                 </div>
                                 <div class="action-buttons">
-                                    <button class="action-btn primary" onclick="contactRoommate('{{_id}}')">Contact</button>
+                                    <button class="action-btn primary" onclick="showContactInfo('{{email}}')">Contact</button>
                                     <button class="action-btn secondary" onclick="sendFriendRequest('{{_id}}')">Send Friend Request</button>
                                 </div>
                             </div>
@@ -316,6 +373,15 @@
                             <a href="/create-roommate-profile" class="create-profile-btn">Create Your Profile</a>
                         </div>
                     {{/if}}
+                </div>
+
+                <!-- Contact Modal -->
+                <div id="contactModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close-modal" onclick="closeContactModal()">&times;</span>
+                        <h3>Contact Information</h3>
+                        <p id="contactEmail"></p>
+                    </div>
                 </div>
             </div>
         </main>
@@ -358,7 +424,7 @@
                 button.disabled = false;
                 button.textContent = 'Send Friend Request';
                 alert('Failed to send friend request. Please try again.');
-            });
+        });
         }
 
         // Filter functionality
@@ -371,6 +437,7 @@
             const budget = document.getElementById('budget').value;
             const moveIn = document.getElementById('moveIn').value;
             const lifestyle = document.getElementById('lifestyle').value;
+            const religion = document.getElementById('religion').value;
 
             // Get all roommate cards
             const cards = document.querySelectorAll('.roommate-card');
@@ -388,10 +455,30 @@
                 }
                 if (moveIn && !card.querySelector('.detail-item:nth-child(3)').textContent.includes(moveIn)) show = false;
                 if (lifestyle && !card.querySelector('.preferences').textContent.includes(lifestyle)) show = false;
+                if (religion && !card.querySelector('.detail-item:nth-child(5)').textContent.includes(religion)) show = false;
 
                 // Show/hide card
                 card.style.display = show ? 'block' : 'none';
             });
+        }
+
+        function showContactInfo(email) {
+            const modal = document.getElementById('contactModal');
+            const emailElement = document.getElementById('contactEmail');
+            emailElement.textContent = email;
+            modal.style.display = 'block';
+            }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('contactModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
         }
     </script>
 </body>

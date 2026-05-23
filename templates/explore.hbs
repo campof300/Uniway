@@ -789,6 +789,105 @@
         .category-card.housing {
             grid-column: span 2;
         }
+
+        .update-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .update-category {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #6366f1;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .update-card h3 {
+            margin: 10px 0;
+            color: #1f2937;
+        }
+
+        .update-card p {
+            color: #4b5563;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .update-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .update-source {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+
+        .update-link {
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .update-link:hover {
+            text-decoration: underline;
+        }
+
+        .updates-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .updates-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .current-date {
+            color: #6b7280;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .update-date {
+            color: #6b7280;
+            font-size: 0.8em;
+            margin-bottom: 5px;
+        }
+
+        /* Add new styles for housing rights links */
+        .housing-rights-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .housing-rights-links .learn-more-link {
+            display: block;
+            padding: 8px 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .housing-rights-links .learn-more-link:hover {
+            background: #e0e7ff;
+            transform: translateX(2px);
+        }
     </style>
 </head>
 <body>
@@ -809,18 +908,33 @@
                         <span>Login</span>
                     </a>
                 {{/if}}
-            </div>
+    </div>
         </div>
 
         <!-- Main Content -->
         <main class="main-content">
             <div class="explore-section">
+                <!-- Location Section -->
+                <div class="location-section">
+                    <h2>📍 Your Location</h2>
+                    <div class="location-info">
+                        <p id="locationStatus">Your location will be used to show relevant updates and information</p>
+                        <div id="locationDetails" class="location-details" style="display: none;">
+                            <p>Current Area: <span id="address">Loading...</span></p>
+                            <button onclick="disableLocation()" class="location-btn" style="background: #ef4444;">Disable Location</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="latest-updates">
-                    <h2>Latest Updates Near You</h2>
+                    <div class="updates-header">
+                        <h2>Latest Updates Near You</h2>
+                        <div class="current-date" id="currentDate"></div>
+                    </div>
                     <div id="location-prompt" class="location-prompt" style="display: block;">
                         <p>Enable location to see local updates</p>
                         <p class="subtitle">Get information about events and updates in your area</p>
-                        <button onclick="handleLocationEnable()" class="location-btn">Enable Location</button>
+                        <button onclick="enableLocation()" class="location-btn">Enable Location</button>
                     </div>
                     <div id="updates-container" class="updates-container" style="display: none;">
                         <!-- Updates will be populated here -->
@@ -830,24 +944,13 @@
                 <!-- Chat section -->
                 <div class="chat-section">
                     <h2>💬 Real-Time Chat</h2>
-                    <p>Connect with other students in real-time</p>
-                    <ul class="chat-features">
+                            <p>Connect with other students in real-time</p>
+                            <ul class="chat-features">
                         <li>Instant messaging</li>
                         <li>Group discussions</li>
                         <li>Study groups</li>
-                    </ul>
+                            </ul>
                     <a href="/chat" class="chat-button">Open Chat Room →</a>
-                </div>
-
-                <!-- Location Section -->
-                <div class="location-section">
-                    <h2>📍 Your Location</h2>
-                    <div class="location-info">
-                        <p id="locationStatus">Your location will be used to show relevant updates and information</p>
-                        <div id="locationDetails" class="location-details" style="display: none;">
-                            <p>Current Area: <span id="address">Loading...</span></p>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Interactive Map Section -->
@@ -937,25 +1040,33 @@
                                     <h4>Scottish Deposit Scheme</h4>
                                     <p>Deposits must be registered with SafeDeposits Scotland, Letting Protection Service Scotland, or mydeposits Scotland.</p>
                                 </div>
+                                <div class="faq-item">
+                                    <h4>Student Tenant Rights</h4>
+                                    <p>As a student tenant in Glasgow, you have specific rights including protection from unfair eviction, right to a written tenancy agreement, and the right to live in a safe and well-maintained property.</p>
                             </div>
-                            <a href="https://www.mygov.scot/housing-rights" class="learn-more-link" target="_blank">Learn More About Your Rights →</a>
+                            </div>
+                            <div class="housing-rights-links">
+                                <a href="https://www.shelterscotland.org/get-advice/renting-rights" class="learn-more-link" target="_blank">Shelter Scotland - Renting Rights →</a>
+                                <a href="https://www.citizensadvice.org.uk/scotland/housing/renting-a-home/" class="learn-more-link" target="_blank">Citizens Advice Scotland - Renting Guide →</a>
+                                <a href="https://www.safedepositsscotland.com/tenants/" class="learn-more-link" target="_blank">SafeDeposits Scotland - Tenant Guide →</a>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Career Section -->
                     <div class="career-section">
                         <!-- Career Support -->
-                        <div class="category-card">
-                            <div class="category-icon">💼</div>
+                    <div class="category-card">
+                        <div class="category-icon">💼</div>
                             <h3 class="category-title">Career Support</h3>
                             <p class="category-description">Access university career services and professional development resources.</p>
-                            <div class="resource-list">
-                                <div class="resource-item">
+                        <div class="resource-list">
+                            <div class="resource-item">
                                     <a href="https://www.gla.ac.uk/students/careers/" target="_blank" style="color: #6366f1; text-decoration: none;">University of Glasgow Careers Service</a>
-                                </div>
-                                <div class="resource-item">
+                            </div>
+                            <div class="resource-item">
                                     <a href="https://www.strath.ac.uk/studywithus/careers/" target="_blank" style="color: #6366f1; text-decoration: none;">University of Strathclyde Careers Service</a>
-                                </div>
+                            </div>
                             </div>
                         </div>
 
@@ -965,27 +1076,27 @@
                             <h3 class="category-title">Job Support</h3>
                             <p class="category-description">Find job opportunities and internships.</p>
                             <div class="resource-list">
-                                <div class="resource-item">
+                            <div class="resource-item">
                                     <a href="https://www.gcu.ac.uk/student/careers/" target="_blank" style="color: #6366f1; text-decoration: none;">Glasgow Caledonian University Careers Service</a>
-                                </div>
-                                <div class="resource-item">
+                            </div>
+                            <div class="resource-item">
                                     <a href="https://www.prospects.ac.uk/" target="_blank" style="color: #6366f1; text-decoration: none;">Prospects - Graduate Careers</a>
-                                </div>
                             </div>
                         </div>
+        </div>
 
-                        <!-- Daily Life -->
-                        <div class="category-card" onclick="location.href='/daily-life'">
-                            <div class="category-icon">🍳</div>
-                            <h3 class="category-title">Daily Life</h3>
-                            <p class="category-description">
-                                • Meal planning
-                                • Shopping guides
-                            </p>
+                    <!-- Daily Life -->
+                    <div class="category-card" onclick="location.href='/daily-life'">
+                        <div class="category-icon">🍳</div>
+                        <h3 class="category-title">Daily Life</h3>
+                        <p class="category-description">
+                            • Meal planning
+                            • Shopping guides
+                        </p>
                         </div>
-                    </div>
-                </div>
-            </div>
+        </div>
+        </div>
+        </div>
         </main>
     </div>
 
@@ -1283,8 +1394,258 @@
 
         // Initialize map when page loads
         window.addEventListener('load', initMap);
+
+        // Update the current date
+        function updateCurrentDate() {
+            const currentDate = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = currentDate.toLocaleDateString('en-GB', options);
+        }
+
+        // Format date for updates
+        function formatUpdateDate(dateString) {
+            const date = new Date(dateString);
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit', 
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('en-GB', options);
+        }
+
+        // Call updateCurrentDate when page loads
+        window.addEventListener('load', async () => {
+            updateCurrentDate();
+            initMap();
+            
+            try {
+                // First check server state
+                const response = await fetch('/api/user-location');
+                const serverLocation = await response.json();
+                
+                if (serverLocation && serverLocation.city) {
+                    // Location is enabled on server
+                    document.getElementById('location-prompt').style.display = 'none';
+                    document.getElementById('locationDetails').style.display = 'block';
+                    document.getElementById('updates-container').style.display = 'block';
+                    document.getElementById('locationStatus').textContent = 'Location enabled - showing local updates';
+                    document.getElementById('address').textContent = `${serverLocation.city}, ${serverLocation.country}`;
+                    
+                    // Update localStorage to match server state
+                    localStorage.setItem('locationEnabled', 'true');
+                    localStorage.setItem('userLocation', JSON.stringify(serverLocation));
+                    
+                    // Fetch and display updates
+                    const updatesResponse = await fetch(`/api/local-updates?lat=${serverLocation.coordinates.latitude}&lng=${serverLocation.coordinates.longitude}`);
+                    const updates = await updatesResponse.json();
+                    
+                    const container = document.getElementById('updates-container');
+                    container.innerHTML = '';
+                    
+                    if (updates && updates.length > 0) {
+                        updates.forEach(update => {
+                            const updateElement = document.createElement('div');
+                            updateElement.className = 'update-card';
+                            updateElement.innerHTML = `
+                                <div class="update-date">${formatUpdateDate(update.date)}</div>
+                                <div class="update-category">${update.category}</div>
+                                <h3>${update.title}</h3>
+                                <p>${update.excerpt}</p>
+                                <div class="update-footer">
+                                    <span class="update-source">${update.source}</span>
+                                    <a href="${update.link}" target="_blank" class="update-link">Learn More →</a>
+                                </div>
+                            `;
+                            container.appendChild(updateElement);
+                        });
+                    } else {
+                        container.innerHTML = '<p class="no-updates">No updates available for your area at the moment.</p>';
+                    }
+                } else {
+                    // Check localStorage as fallback
+                    const locationState = localStorage.getItem('locationEnabled');
+                    if (locationState === 'true') {
+                        const storedLocation = localStorage.getItem('userLocation');
+                        if (storedLocation) {
+                            const location = JSON.parse(storedLocation);
+                            document.getElementById('location-prompt').style.display = 'none';
+                            document.getElementById('locationDetails').style.display = 'block';
+                            document.getElementById('updates-container').style.display = 'block';
+                            document.getElementById('locationStatus').textContent = 'Location enabled - showing local updates';
+                            document.getElementById('address').textContent = `${location.city}, ${location.country}`;
+                            
+                            // Fetch and display updates
+                            const updatesResponse = await fetch(`/api/local-updates?lat=${location.coordinates.latitude}&lng=${location.coordinates.longitude}`);
+                            const updates = await updatesResponse.json();
+                            
+                            const container = document.getElementById('updates-container');
+                            container.innerHTML = '';
+                            
+                            if (updates && updates.length > 0) {
+                                updates.forEach(update => {
+                                    const updateElement = document.createElement('div');
+                                    updateElement.className = 'update-card';
+                                    updateElement.innerHTML = `
+                                        <div class="update-date">${formatUpdateDate(update.date)}</div>
+                                        <div class="update-category">${update.category}</div>
+                                        <h3>${update.title}</h3>
+                                        <p>${update.excerpt}</p>
+                                        <div class="update-footer">
+                                            <span class="update-source">${update.source}</span>
+                                            <a href="${update.link}" target="_blank" class="update-link">Learn More →</a>
+                                        </div>
+                                    `;
+                                    container.appendChild(updateElement);
+                                });
+                            } else {
+                                container.innerHTML = '<p class="no-updates">No updates available for your area at the moment.</p>';
+                            }
+                        }
+                    } else {
+                        // Show the enable location prompt
+                        document.getElementById('location-prompt').style.display = 'block';
+                        document.getElementById('locationDetails').style.display = 'none';
+                        document.getElementById('updates-container').style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking location state:', error);
+                // If there's an error, show the enable location prompt
+                document.getElementById('location-prompt').style.display = 'block';
+                document.getElementById('locationDetails').style.display = 'none';
+                document.getElementById('updates-container').style.display = 'none';
+            }
+        });
+
+        async function disableLocation() {
+            try {
+                // Reset the UI elements
+                document.getElementById('location-prompt').style.display = 'block';
+                document.getElementById('updates-container').style.display = 'none';
+                document.getElementById('locationDetails').style.display = 'none';
+                document.getElementById('locationStatus').textContent = 'Your location will be used to show relevant updates and information';
+
+                // Clear the updates container
+                document.getElementById('updates-container').innerHTML = '';
+
+                // Update the server to clear the user's location
+                const response = await fetch('/update-location', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        city: null,
+                        country: null,
+                        coordinates: null
+                    })
+                });
+
+                if (response.ok) {
+                    // Clear location state from localStorage
+                    localStorage.removeItem('locationEnabled');
+                    localStorage.removeItem('userLocation');
+                } else {
+                    throw new Error('Failed to update location');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating location. Please try again.');
+            }
+        }
+
+        async function enableLocation() {
+            if ("geolocation" in navigator) {
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject);
+                    });
+
+                    const { latitude, longitude } = position.coords;
+                    
+                    // Get city and country using reverse geocoding
+                    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                    const data = await response.json();
+                    
+                    const locationData = {
+                        city: data.address.city || data.address.town || data.address.village,
+                        country: data.address.country,
+                        coordinates: {
+                            latitude,
+                            longitude
+                        }
+                    };
+                    
+                    // Update user's location in the database
+                    const updateResponse = await fetch('/update-location', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(locationData)
+                    });
+
+                    if (updateResponse.ok) {
+                        // Store location state in localStorage
+                        localStorage.setItem('locationEnabled', 'true');
+                        localStorage.setItem('userLocation', JSON.stringify(locationData));
+                        
+                        // Show the location details with the disable button
+                        document.getElementById('locationDetails').style.display = 'block';
+                        document.getElementById('address').textContent = `${locationData.city}, ${locationData.country}`;
+                        
+                        // Fetch local updates
+                        const updatesResponse = await fetch(`/api/local-updates?lat=${latitude}&lng=${longitude}`);
+                        const updates = await updatesResponse.json();
+                        
+                        // Display updates
+                        const container = document.getElementById('updates-container');
+                        container.innerHTML = ''; // Clear existing content
+                        
+                        updates.forEach(update => {
+                            const updateElement = document.createElement('div');
+                            updateElement.className = 'update-card';
+                            updateElement.innerHTML = `
+                                <div class="update-date">${formatUpdateDate(update.date)}</div>
+                                <div class="update-category">${update.category}</div>
+                                <h3>${update.title}</h3>
+                                <p>${update.excerpt}</p>
+                                <div class="update-footer">
+                                    <span class="update-source">${update.source}</span>
+                                    <a href="${update.link}" target="_blank" class="update-link">Learn More →</a>
+                                </div>
+                            `;
+                            container.appendChild(updateElement);
+                        });
+                        
+                        // Show updates container and hide prompt
+                        document.getElementById('location-prompt').style.display = 'none';
+                        container.style.display = 'block';
+                        
+                        // Update location status
+                        const locationStatus = document.getElementById('locationStatus');
+                        if (locationStatus) {
+                            locationStatus.textContent = 'Location enabled - showing local updates';
+                        }
+                    } else {
+                        throw new Error('Failed to update location');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error updating location. Please try again.');
+                }
+            } else {
+                alert('Geolocation is not supported by your browser.');
+            }
+        }
     </script>
 </body>
 </html>
-
 

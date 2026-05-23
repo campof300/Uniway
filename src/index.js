@@ -433,6 +433,36 @@ app.get("/add-post", isAuthenticated, (req, res) => {
     res.render("addpost");
 });
 
+// Update user location
+app.post("/update-location", isAuthenticated, async (req, res) => {
+    try {
+        const { city, country, coordinates } = req.body;
+        const username = req.session.user.username;
+
+        await UserCollection.updateOne(
+            { username: username },
+            {
+                $set: {
+                    location: {
+                        city,
+                        country,
+                        coordinates
+                    }
+                }
+            }
+        );
+
+        // Update session user data
+        const updatedUser = await UserCollection.findOne({ username: username });
+        req.session.user = updatedUser;
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Error updating location:", error);
+        res.status(500).json({ error: "Failed to update location" });
+    }
+});
+
 app.get("/support", isAuthenticated, async (req, res) => {
     try {
         const user = await UserCollection.findOne({ username: req.session.user.username });
@@ -587,7 +617,6 @@ app.post("/profile/upload-pic", isAuthenticated, upload.single("profilePic"), as
 });
 
 
-// Handle Post Upload
 // Handle Post Upload
 app.post("/add-post", isAuthenticated, upload.single("image"), async (req, res) => {
     try {
@@ -921,32 +950,42 @@ app.post("/handle-friend-request", isAuthenticated, async (req, res) => {
 // Roommate finder routes
 app.get('/roommate-finder', isAuthenticated, async (req, res) => {
     try {
-        // Fetch all roommate profiles except the current user's
-        const profiles = await RoommateCollection.find({
-            userId: { $ne: req.session.user._id }
-        }).populate({
+        console.log('Current user ID:', req.session.user._id);
+        
+        // Fetch all roommate profiles
+        const profiles = await RoommateCollection.find({}).populate({
             path: 'userId',
             model: UserCollection,
-            select: 'username firstname lastname profilePic'
+            select: 'username firstname lastname profilePic email'
         }).lean();
 
+        console.log('Found profiles:', profiles);
+
         // Format the profiles for display
-        const formattedProfiles = profiles.map(profile => ({
-            _id: profile.userId._id,
-            name: `${profile.userId.firstname} ${profile.userId.lastname}`,
-            profilePic: profile.userId.profilePic || '/images/default-avatar.png',
-            university: profile.university || 'Not specified',
-            studentType: profile.studyLevel || 'Not specified',
-            budget: profile.budget ? `£${profile.budget}` : 'Not specified',
-            moveIn: profile.moveInDate ? new Date(profile.moveInDate).toLocaleDateString() : 'Not specified',
-            gender: profile.gender || 'Not specified',
-            preferences: [
-                profile.cleanliness && `Cleanliness: ${profile.cleanliness}`,
-                profile.schedule && `Schedule: ${profile.schedule}`,
-                profile.smoking && `Smoking: ${profile.smoking}`,
-                ...(profile.dietary || [])
-            ].filter(Boolean)
-        }));
+        const formattedProfiles = profiles.map(profile => {
+            console.log('Processing profile:', profile);
+            return {
+                _id: profile.userId?._id || profile._id,
+                name: profile.name || (profile.userId ? `${profile.userId.firstname} ${profile.userId.lastname}` : 'Unknown'),
+                email: profile.userId?.email || profile.email,
+                profilePic: profile.userId?.profilePic || profile.profilePic || '/images/default-avatar.png',
+                university: profile.university || 'Not specified',
+                studentType: profile['study-level'] || 'Not specified',
+                budget: profile.budget ? `£${profile.budget}` : 'Not specified',
+                moveIn: profile['move-in-date'] ? new Date(profile['move-in-date']).toLocaleDateString() : 'Not specified',
+                gender: profile.gender || 'Not specified',
+                religion: profile.religion || 'Not specified',
+                preferences: [
+                    profile.cleanliness && `Cleanliness: ${profile.cleanliness}`,
+                    profile.schedule && `Schedule: ${profile.schedule}`,
+                    profile.smoking && `Smoking: ${profile.smoking}`,
+                    profile.religion && `Religion: ${profile.religion}`,
+                    ...(profile.dietary || [])
+                ].filter(Boolean)
+            };
+        });
+
+        console.log('Formatted profiles:', formattedProfiles);
 
         res.render('roommate-finder', { 
             user: req.session.user,
@@ -1063,19 +1102,77 @@ app.get('/roommate-profile/:username', isAuthenticated, async (req, res) => {
 // Create roommate profile
 app.post('/create-roommate-profile', isAuthenticated, async (req, res) => {
     try {
+        console.log('Creating roommate profile for user:', req.session.user.username);
+        console.log('Form data received:', req.body);
+
+        // Check if user already has a profile
+        const existingProfile = await RoommateCollection.findOne({ userId: req.session.user._id });
+        if (existingProfile) {
+            return res.status(400).json({ 
+                success: false, 
+                error: 'You already have a roommate profile' 
+            });
+        }
+
+        // Convert form data to appropriate types and ensure all fields are included
         const profileData = {
-            ...req.body,
             userId: req.session.user._id,
             username: req.session.user.username,
+            name: `${req.session.user.firstname} ${req.session.user.lastname}`,
+            email: req.session.user.email,
             profilePic: req.session.user.profilePic,
-            createdAt: new Date()
+            age: parseInt(req.body.age) || null,
+            nationality: req.body.nationality,
+            university: req.body.university,
+            'study-level': req.body['study-level'],
+            gender: req.body.gender,
+            religion: req.body.religion,
+            'religious-preference': req.body['religious-preference'],
+            dietary: Array.isArray(req.body.dietary) ? req.body.dietary : req.body.dietary ? [req.body.dietary] : [],
+            languages: req.body.languages,
+            cleanliness: req.body.cleanliness,
+            schedule: req.body.schedule,
+            smoking: req.body.smoking,
+            budget: parseInt(req.body.budget) || null,
+            'move-in-date': req.body['move-in-date'] ? new Date(req.body['move-in-date']) : null,
+            duration: req.body.duration,
+            bio: req.body.bio,
+            interests: req.body.interests,
+            'contact-method': req.body['contact-method'],
+            'contact-info': req.body['contact-info']
         };
 
-        await RoommateCollection.create(profileData);
+        console.log('Processed profile data:', profileData);
+
+        // Validate required fields
+        const requiredFields = ['university', 'study-level', 'gender', 'budget', 'move-in-date'];
+        const missingFields = requiredFields.filter(field => {
+            const value = field.includes('-') ? profileData[field] : profileData[field];
+            return !value && value !== 0;
+        });
+
+        if (missingFields.length > 0) {
+            return res.status(400).json({
+                success: false,
+                error: `Missing required fields: ${missingFields.join(', ')}`
+            });
+        }
+
+        // Create the profile
+        const newProfile = await RoommateCollection.create(profileData);
+        console.log('Created profile:', newProfile);
+
+        // Verify the profile was saved
+        const savedProfile = await RoommateCollection.findById(newProfile._id).populate('userId');
+        console.log('Saved profile:', savedProfile);
+
         res.json({ success: true });
     } catch (error) {
         console.error('Error creating roommate profile:', error);
-        res.status(500).json({ success: false, error: 'Failed to create profile' });
+        res.status(500).json({ 
+            success: false, 
+            error: error.message || 'Failed to create profile'
+        });
     }
 });
 
@@ -1134,36 +1231,6 @@ app.get("/friend-requests", isAuthenticated, async (req, res) => {
     } catch (error) {
         console.error("Error fetching friend requests:", error);
         res.status(500).json({ success: false });
-    }
-});
-
-// Update user location
-app.post("/update-location", isAuthenticated, async (req, res) => {
-    try {
-        const { city, country, coordinates } = req.body;
-        const username = req.session.user.username;
-
-        await UserCollection.updateOne(
-            { username },
-            { 
-                $set: { 
-                    location: {
-                        city,
-                        country,
-                        coordinates
-                    }
-                }
-            }
-        );
-
-        // Update session user data
-        const updatedUser = await UserCollection.findOne({ username });
-        req.session.user = updatedUser;
-
-        res.json({ success: true });
-    } catch (error) {
-        console.error("Error updating location:", error);
-        res.status(500).json({ success: false, error: "Error updating location" });
     }
 });
 
@@ -1701,6 +1768,21 @@ app.post("/api/friend-request", isAuthenticated, async (req, res) => {
             success: false, 
             message: "Failed to send friend request" 
         });
+    }
+});
+
+// Get user's location state
+app.get("/api/user-location", isAuthenticated, async (req, res) => {
+    try {
+        const user = await UserCollection.findOne({ username: req.session.user.username });
+        if (user && user.location && user.location.city) {
+            res.json(user.location);
+        } else {
+            res.json(null);
+        }
+    } catch (error) {
+        console.error("Error getting user location:", error);
+        res.status(500).json({ error: "Failed to get user location" });
     }
 });
 
